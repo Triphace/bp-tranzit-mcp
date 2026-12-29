@@ -1,0 +1,10 @@
+/bp-tranzit-mcp
+/dist/
+*.test
+*.out
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/

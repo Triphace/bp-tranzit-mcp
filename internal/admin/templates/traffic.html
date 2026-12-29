@@ -1,0 +1,42 @@
+{{define "content"}}{{with .Page}}
+<div class="head">
+  <h1>{{.Title}}</h1>
+  <nav class="pick" aria-label="Időszak">{{range .Periods}}<a href="{{.Query}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>
+</div>
+{{if .Tools}}
+<div class="two">
+  <section aria-labelledby="h-tools">
+    <h2 id="h-tools">Mit kérdeznek?</h2>
+    {{range .Tools}}<div class="row"><p><span>{{.Label}}</span><b>{{.N}}</b></p><svg class="meter" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect width="{{.Width}}" height="4"/></svg></div>{{end}}
+  </section>
+  <section aria-labelledby="h-clients">
+    <h2 id="h-clients">Melyik kliens hív?</h2>
+    <table>
+      <thead><tr><th scope="col">Kliens</th><th scope="col" class="num">Hívás</th><th scope="col" class="num">Arány</th></tr></thead>
+      <tbody>{{range .Clients}}<tr><th scope="row">{{.Label}}</th><td class="num">{{.N}}</td><td class="num">{{.Percent}}</td></tr>{{end}}</tbody>
+    </table>
+    <p class="small">A ChatGPT és a dot a naplóban egyformának látszik. A nevet a kliens adja magáról, tehát hamisítható, és azt sem mutatja meg, hány ember van mögötte.</p>
+  </section>
+</div>
+{{if .People}}<section aria-labelledby="h-people">
+  <h2 id="h-people">Hányan használják ChatGPT-ből?</h2>
+  <table>
+    <thead><tr><th scope="col">Nap</th><th scope="col" class="num">Ember</th></tr></thead>
+    <tbody>{{range .People}}<tr><th scope="row">{{.Label}}</th><td class="num">{{.N}}</td></tr>{{end}}</tbody>
+  </table>
+  <p class="small">A dot használói is benne vannak. A szerver újraindulásakor a számolás elölről kezdődik, ezért egy napnál tartomány is állhat: legalább az első, legfeljebb a második szám. A mai nap még nem teljes. A Claude, a Grok és a Muse használóit nem lehet megszámolni.</p>
+</section>
+{{end}}<section aria-labelledby="h-fails">
+  <h2 id="h-fails">Miért nem kaptak választ?</h2>
+  {{if .Fails}}<dl class="tiles">{{range .Fails}}<div><dd>{{.N}}</dd><dt>{{.Label}}</dt></div>{{end}}</dl>
+  {{else}}<p>Ebben az időszakban minden hívás választ kapott.</p>{{end}}
+  <p class="small">Itt nincs benne, akit a hívónkénti korlát állított meg: azt a szerver nem naplózza hívásonként.</p>
+</section>
+{{if .Empty}}<section aria-labelledby="h-empty">
+  <h2 id="h-empty">Mikor nem volt találat?</h2>
+  <dl class="tiles">{{range .Empty}}<div><dd>{{.N}}</dd><dt>{{.Label}}</dt></div>{{end}}</dl>
+  <p class="small">Ezek sikeres hívások, de nem volt a válaszban megálló, indulás vagy útvonal. Nem mindegyik hiba: éjjel tényleg lehet, hogy semmi sem indul.</p>
+</section>
+{{end}}{{else}}<p>Ebben az időszakban nem volt hívás.</p>{{end}}
+<p class="small">{{$.Refreshed}}-kor frissítve. A napló legfeljebb 30 napra nyúlik vissza.</p>
+{{end}}{{end}}

@@ -1,0 +1,128 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "entry": {
+      "query": "széll kálmán tér",
+      "stopIds": [
+        "BKK_F00003",
+        "BKK_F00001",
+        "BKK_CSF00001",
+        "BKK_GONE"
+      ],
+      "routeIds": [],
+      "alertIds": []
+    },
+    "references": {
+      "agencies": {
+        "BKK_BKK": {
+          "id": "BKK_BKK",
+          "name": "BKK"
+        }
+      },
+      "routes": {
+        "BKK_3040": {
+          "id": "BKK_3040",
+          "shortName": "4",
+          "longName": null,
+          "type": "TRAM",
+          "agencyId": "BKK_BKK",
+          "color": "FFD800"
+        },
+        "BKK_3060": {
+          "id": "BKK_3060",
+          "shortName": "6",
+          "longName": null,
+          "type": "TRAM",
+          "agencyId": "BKK_BKK",
+          "color": "FFD800"
+        },
+        "BKK_5100": {
+          "id": "BKK_5100",
+          "shortName": "M2",
+          "longName": null,
+          "type": "SUBWAY",
+          "agencyId": "BKK_BKK",
+          "color": "E41F18"
+        },
+        "BKK_0160": {
+          "id": "BKK_0160",
+          "shortName": "16",
+          "longName": null,
+          "type": "BUS",
+          "agencyId": "BKK_BKK",
+          "color": "009FE3"
+        }
+      },
+      "stops": {
+        "BKK_F00001": {
+          "id": "BKK_F00001",
+          "name": "Széll Kálmán tér M",
+          "lat": 47.5074,
+          "lon": 19.0241,
+          "locationType": 0,
+          "parentStationId": "BKK_CSF00001",
+          "platformCode": "1",
+          "routeIds": [
+            "BKK_3040",
+            "BKK_3060"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        },
+        "BKK_F00002": {
+          "id": "BKK_F00002",
+          "name": "Széll Kálmán tér M",
+          "lat": 47.507,
+          "lon": 19.0246,
+          "locationType": 0,
+          "parentStationId": "BKK_CSF00001",
+          "platformCode": "B",
+          "routeIds": [
+            "BKK_0160"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        },
+        "BKK_CSF00001": {
+          "id": "BKK_CSF00001",
+          "name": "Széll Kálmán tér M",
+          "lat": 47.5072,
+          "lon": 19.0243,
+          "locationType": 1,
+          "parentStationId": null,
+          "platformCode": null,
+          "routeIds": [
+            "BKK_3060",
+            "BKK_3040",
+            "BKK_5100",
+            "BKK_0160"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        },
+        "BKK_F00003": {
+          "id": "BKK_F00003",
+          "name": "Széll Kálmán utca",
+          "lat": 47.45,
+          "lon": 19.18,
+          "locationType": 0,
+          "parentStationId": null,
+          "platformCode": null,
+          "routeIds": [
+            "BKK_0160"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        }
+      },
+      "trips": {},
+      "alerts": {}
+    },
+    "class": "entryWithReferences"
+  }
+}

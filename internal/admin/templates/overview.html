@@ -1,0 +1,38 @@
+{{define "content"}}{{with .Page}}
+<p class="status"><span class="state{{if .Paused}} paused{{end}}">{{if .Paused}}Szünetel{{else if .Notice}}Fut, üzenettel{{else}}Fut{{end}}</span>
+<span class="small">{{with .Version}}{{.}}-s verzió, {{end}}{{$.Refreshed}}-kor frissítve</span></p>
+<h1>{{.Headline}}</h1>
+{{with .Message}}<p class="note">{{.}} <a href="/vezerles">Vezérlés</a></p>{{end}}
+{{range .Alerts}}<p class="note warn"><b>Megnéznéd:</b> {{.}} <a href="/esemenyek">Események</a></p>{{end}}
+<div class="today">
+  <section aria-labelledby="h-used">
+    <h2 id="h-used">Mai BKK-kérések</h2>
+    <p class="big"><b>{{.Used}}</b>{{with .Limit}} <span>/ {{.}}</span>{{end}}</p>
+    {{if .Limit}}<svg class="meter{{if .Low}} low{{end}}" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="A mai keret {{.Percent}} százaléka fogyott el"><rect class="track" width="100" height="4"/><rect width="{{.Percent}}" height="4"/></svg>{{end}}
+    <p class="small">{{.Outlook}}</p>
+  </section>
+  <dl class="tiles">
+    <div><dt>Hívás ma</dt><dd>{{.Calls}}</dd></div>
+    <div><dt>Sikeres válasz</dt><dd>{{.Success}}</dd>{{with .Failed}}<dd class="small">{{.}}</dd>{{end}}</div>
+    <div><dt>Szokásos válaszidő</dt><dd>{{.Median}}</dd></div>
+  </dl>
+</div>
+<section aria-labelledby="h-days">
+  <h2 id="h-days">BKK-kérések az elmúlt 14 napban</h2>
+  <div class="chart">
+    {{if .LimitY}}<p class="limit small">napi keret: {{.Limit}}</p>{{end}}
+    <svg viewBox="0 0 700 200" preserveAspectRatio="none" role="img" aria-label="Oszlopdiagram: a BKK-hoz küldött kérések száma naponként, 14 napra. A számok a diagram alatti táblázatban is megvannak.">
+      {{range .Bars}}<rect class="{{.Class}}" x="{{.X}}" y="{{.Y}}" width="42" height="{{.Height}}" rx="3"><title>{{.Text}}</title></rect>{{end}}
+      {{if .LimitY}}<line class="limit" x1="0" x2="700" y1="{{.LimitY}}" y2="{{.LimitY}}"/>{{end}}
+    </svg>
+    <p class="ends small"><span>{{(index .Bars 0).Day}}</span><span>ma, eddig</span></p>
+  </div>
+  <details>
+    <summary>A számok táblázatban</summary>
+    <table>
+      <thead><tr><th scope="col">Nap</th><th scope="col" class="num">BKK-kérés</th></tr></thead>
+      <tbody>{{range .Bars}}<tr><th scope="row">{{.Day}}</th><td class="num">{{.N}}</td></tr>{{end}}</tbody>
+    </table>
+  </details>
+</section>
+{{end}}{{end}}

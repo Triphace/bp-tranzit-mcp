@@ -1,0 +1,32 @@
+{{define "layout"}}<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+{{if eq .Current "overview"}}<meta http-equiv="refresh" content="120">{{end}}
+<title>{{.Title}} · BP Tranzit admin</title>
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+{{if .Current}}
+<header class="side">
+  <div class="brand">BP Tranzit admin</div>
+  <nav aria-label="Oldalak">
+    <a href="/"{{if eq .Current "overview"}} aria-current="page"{{end}}>Áttekintés</a>
+    <a href="/forgalom"{{if eq .Current "traffic"}} aria-current="page"{{end}}>Forgalom</a>
+    <a href="/esemenyek"{{if eq .Current "events"}} aria-current="page"{{end}}>Események</a>
+    <a href="/vezerles"{{if eq .Current "control"}} aria-current="page"{{end}}>Vezérlés</a>
+  </nav>
+  <form method="post" action="/logout" class="who">
+    <p>Belépve Claude-fiókkal. Más fiók nem léphet be.</p>
+    <button type="submit" class="quiet">Kilépés</button>
+  </form>
+</header>
+{{end}}
+<main{{if not .Current}} class="alone"{{end}}>
+{{if .Partial}}<p class="note warn">A naplóban több sor volt, mint amennyit az oldal egyszerre beolvas. A régebbi napok számai ezért hiányosak lehetnek.</p>{{end}}
+{{template "content" .}}
+</main>
+</body>
+</html>{{end}}

@@ -1,0 +1,241 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "entry": {
+      "stopId": "BKK_CSF00001",
+      "routeIds": [
+        "BKK_3040",
+        "BKK_3060",
+        "BKK_5100",
+        "BKK_0160"
+      ],
+      "alertIds": [],
+      "nearbyStopIds": [],
+      "stopTimes": [
+        {
+          "tripId": "BKK_T1",
+          "stopId": "BKK_F00001",
+          "stopHeadsign": "Móricz Zsigmond körtér M",
+          "arrivalTime": 1798023360,
+          "departureTime": 1798023360,
+          "serviceDate": "20261223",
+          "stopSequence": 3,
+          "pickupAllowed": true,
+          "dropOffAllowed": true,
+          "predictedDepartureTime": 1798023540,
+          "predictedArrivalTime": 1798023540
+        },
+        {
+          "tripId": "BKK_T3",
+          "stopId": "BKK_F00002",
+          "stopHeadsign": "Deák Ferenc tér M",
+          "arrivalTime": 1798024500,
+          "departureTime": 1798024500,
+          "serviceDate": "20261223",
+          "stopSequence": 3,
+          "pickupAllowed": true,
+          "dropOffAllowed": true
+        },
+        {
+          "tripId": "BKK_T1",
+          "stopId": "BKK_F00001",
+          "stopHeadsign": "Móricz Zsigmond körtér M",
+          "arrivalTime": 1798023720,
+          "departureTime": 1798023720,
+          "serviceDate": "20261223",
+          "stopSequence": 3,
+          "pickupAllowed": true,
+          "dropOffAllowed": true,
+          "mayRequireBooking": true,
+          "predictedDepartureTime": 1798023890,
+          "predictedArrivalTime": 1798023890
+        },
+        {
+          "tripId": "BKK_T2",
+          "stopId": "BKK_F00001",
+          "stopHeadsign": "Újbuda-központ M",
+          "arrivalTime": 1798023780,
+          "departureTime": 1798023780,
+          "serviceDate": "20261223",
+          "stopSequence": 3,
+          "pickupAllowed": true,
+          "dropOffAllowed": true,
+          "predictedDepartureTime": 1798023750,
+          "predictedArrivalTime": 1798023750
+        },
+        {
+          "tripId": "BKK_T3",
+          "stopId": "BKK_F00002",
+          "stopHeadsign": "Deák Ferenc tér M",
+          "arrivalTime": 1798023900,
+          "departureTime": 1798023900,
+          "serviceDate": "20261223",
+          "stopSequence": 3,
+          "pickupAllowed": true,
+          "dropOffAllowed": true,
+          "canceled": true
+        },
+        {
+          "tripId": "BKK_T2",
+          "stopId": "BKK_F00001",
+          "stopHeadsign": null,
+          "arrivalTime": 1798024020,
+          "departureTime": 1798024020,
+          "serviceDate": "20261223",
+          "stopSequence": 3,
+          "pickupAllowed": true,
+          "dropOffAllowed": true,
+          "predictedDepartureTime": 1798024020,
+          "predictedArrivalTime": 1798024020,
+          "uncertain": true
+        },
+        {
+          "tripId": "BKK_T1",
+          "stopId": "BKK_F00001",
+          "stopHeadsign": "Móricz Zsigmond körtér M",
+          "arrivalTime": 1798024080,
+          "departureTime": 1798024080,
+          "serviceDate": "20261223",
+          "stopSequence": 3,
+          "pickupAllowed": false,
+          "dropOffAllowed": true
+        },
+        {
+          "tripId": "BKK_T1",
+          "stopId": "BKK_F00001",
+          "arrivalTime": 1798024100
+        },
+        {
+          "tripId": "BKK_T1",
+          "stopId": "BKK_F00001",
+          "stopHeadsign": "Móricz Zsigmond körtér M",
+          "arrivalTime": 1798026000,
+          "departureTime": 1798026000,
+          "serviceDate": "20261223",
+          "stopSequence": 3,
+          "pickupAllowed": true,
+          "dropOffAllowed": true,
+          "predictedDepartureTime": 1798026000,
+          "predictedArrivalTime": 1798026000
+        }
+      ]
+    },
+    "references": {
+      "agencies": {
+        "BKK_BKK": {
+          "id": "BKK_BKK",
+          "name": "BKK"
+        }
+      },
+      "routes": {
+        "BKK_3040": {
+          "id": "BKK_3040",
+          "shortName": "4",
+          "longName": null,
+          "type": "TRAM",
+          "agencyId": "BKK_BKK",
+          "color": "FFD800"
+        },
+        "BKK_3060": {
+          "id": "BKK_3060",
+          "shortName": "6",
+          "longName": null,
+          "type": "TRAM",
+          "agencyId": "BKK_BKK",
+          "color": "FFD800"
+        },
+        "BKK_5100": {
+          "id": "BKK_5100",
+          "shortName": "M2",
+          "longName": null,
+          "type": "SUBWAY",
+          "agencyId": "BKK_BKK",
+          "color": "E41F18"
+        },
+        "BKK_0160": {
+          "id": "BKK_0160",
+          "shortName": "16",
+          "longName": null,
+          "type": "BUS",
+          "agencyId": "BKK_BKK",
+          "color": "009FE3"
+        }
+      },
+      "stops": {
+        "BKK_F00001": {
+          "id": "BKK_F00001",
+          "name": "Széll Kálmán tér M",
+          "lat": 47.5074,
+          "lon": 19.0241,
+          "locationType": 0,
+          "parentStationId": "BKK_CSF00001",
+          "platformCode": "1",
+          "routeIds": [
+            "BKK_3040",
+            "BKK_3060"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        },
+        "BKK_F00002": {
+          "id": "BKK_F00002",
+          "name": "Széll Kálmán tér M",
+          "lat": 47.507,
+          "lon": 19.0246,
+          "locationType": 0,
+          "parentStationId": "BKK_CSF00001",
+          "platformCode": "B",
+          "routeIds": [
+            "BKK_0160"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        },
+        "BKK_CSF00001": {
+          "id": "BKK_CSF00001",
+          "name": "Széll Kálmán tér M",
+          "lat": 47.5072,
+          "lon": 19.0243,
+          "locationType": 1,
+          "parentStationId": null,
+          "platformCode": null,
+          "routeIds": [
+            "BKK_3060",
+            "BKK_3040",
+            "BKK_5100",
+            "BKK_0160"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        }
+      },
+      "trips": {
+        "BKK_T1": {
+          "id": "BKK_T1",
+          "routeId": "BKK_3060",
+          "tripHeadsign": "Móricz Zsigmond körtér M",
+          "wheelchairAccessible": true
+        },
+        "BKK_T2": {
+          "id": "BKK_T2",
+          "routeId": "BKK_3040",
+          "tripHeadsign": "Újbuda-központ M",
+          "wheelchairAccessible": false
+        },
+        "BKK_T3": {
+          "id": "BKK_T3",
+          "routeId": "BKK_0160",
+          "tripHeadsign": "Deák Ferenc tér M",
+          "wheelchairAccessible": true
+        }
+      },
+      "alerts": {}
+    },
+    "class": "entryWithReferences"
+  }
+}

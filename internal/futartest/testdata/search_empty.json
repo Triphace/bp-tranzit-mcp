@@ -1,0 +1,29 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "entry": {
+      "query": "xyz",
+      "stopIds": [],
+      "routeIds": [],
+      "alertIds": []
+    },
+    "references": {
+      "agencies": {
+        "BKK_BKK": {
+          "id": "BKK_BKK",
+          "name": "BKK"
+        }
+      },
+      "routes": {},
+      "stops": {},
+      "trips": {},
+      "alerts": {}
+    },
+    "class": "entryWithReferences"
+  }
+}

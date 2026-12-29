@@ -1,0 +1,82 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "outOfRange": false,
+    "list": [
+      {
+        "id": "BKK_F00011",
+        "name": "Iskola",
+        "lat": 47.5074,
+        "lon": 19.0242,
+        "locationType": 0,
+        "parentStationId": "BKK_CSF00011",
+        "platformCode": null,
+        "routeIds": [
+          "BKK_3040"
+        ],
+        "wheelchairBoarding": true,
+        "type": null
+      },
+      {
+        "id": "BKK_F00012",
+        "name": "Iskola",
+        "lat": 47.5075,
+        "lon": 19.0243,
+        "locationType": 0,
+        "parentStationId": "BKK_CSF00011",
+        "platformCode": null,
+        "routeIds": [
+          "BKK_3060"
+        ],
+        "wheelchairBoarding": true,
+        "type": null
+      },
+      {
+        "id": "BKK_F00021",
+        "name": "Iskola",
+        "lat": 47.508,
+        "lon": 19.025,
+        "locationType": 0,
+        "parentStationId": "BKK_CSF00021",
+        "platformCode": null,
+        "routeIds": [
+          "BKK_0160"
+        ],
+        "wheelchairBoarding": true,
+        "type": null
+      }
+    ],
+    "references": {
+      "agencies": {},
+      "routes": {
+        "BKK_3040": {
+          "id": "BKK_3040",
+          "shortName": "4",
+          "longName": null,
+          "type": "TRAM"
+        },
+        "BKK_3060": {
+          "id": "BKK_3060",
+          "shortName": "6",
+          "longName": null,
+          "type": "TRAM"
+        },
+        "BKK_0160": {
+          "id": "BKK_0160",
+          "shortName": "16",
+          "longName": null,
+          "type": "BUS"
+        }
+      },
+      "stops": {},
+      "trips": {},
+      "alerts": {}
+    },
+    "class": "listWithReferences"
+  }
+}

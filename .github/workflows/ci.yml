@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call: # by release.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - name: Format
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - name: Modules
+        run: go mod tidy -diff
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test -race ./...
+      - name: Staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - name: Known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - name: Release notes
+        run: scripts/release-notes.sh "$(go run ./cmd/bp-tranzit-mcp -version)"
+
+  repository:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Install the secret scanner
+        run: GOBIN="$RUNNER_TEMP" go install github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: The scanner notices a BKK key
+        run: |
+          mkdir "$RUNNER_TEMP/sample"
+          echo "https://example.com/search?key=$(uuidgen)&version=4" > "$RUNNER_TEMP/sample/answer.txt"
+          code=0
+          "$RUNNER_TEMP/gitleaks" dir --config .gitleaks.toml --exit-code 3 --redact --no-banner "$RUNNER_TEMP/sample" || code=$?
+          test "$code" = 3
+      - name: Secrets in the history
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .'
+      - name: The licence in NOTICE is there, word for word
+        run: tail -n 21 NOTICE | sha256sum --check <(echo "99042737b8c824ae9eebbd90c6a44c4e87628a3fb8c1fa06d18b04befc4eb8dc  -")
+      - name: Workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build -t bp-tranzit-mcp .
+      - name: Start
+        run: |
+          docker run -d --name server -p 8080:8080 -e BKK_API_KEY=not-a-key bp-tranzit-mcp
+          curl --fail --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health
+      - name: Start the admin pages
+        run: |
+          docker run -d --name admin -p 8081:8080 --entrypoint /admin -e ADMIN_URL=https://admin.example \
+            -e CLAUDE_CLIENT_ID=not-an-id -e CLAUDE_CLIENT_SECRET=not-a-secret bp-tranzit-mcp
+          curl --fail --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:8081/health

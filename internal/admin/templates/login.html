@@ -1,0 +1,7 @@
+{{define "content"}}
+<h1>BP Tranzit admin</h1>
+<p>Ez az oldal a szerver üzemeltetőjéé. A belépéshez Claude-fiók kell, és csak egyetlen fiók léphet be.</p>
+{{with .Page}}<p class="note warn" role="alert">{{.}}</p>{{end}}
+<p><a class="button" href="/login/start">Sign in with Claude</a></p>
+<p class="small">A Claude csak azt igazolja vissza, hogy ki lépett be. Nevet, e-mail-címet és jelszót ez az oldal nem kap.</p>
+{{end}}

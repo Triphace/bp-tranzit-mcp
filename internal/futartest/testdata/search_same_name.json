@@ -1,0 +1,120 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "entry": {
+      "query": "kossuth lajos utca",
+      "stopIds": [
+        "BKK_CSF00010",
+        "BKK_F00010",
+        "BKK_CSF00020",
+        "BKK_F00020",
+        "BKK_F00030"
+      ],
+      "routeIds": [],
+      "alertIds": []
+    },
+    "references": {
+      "agencies": {},
+      "routes": {
+        "BKK_3040": {
+          "id": "BKK_3040",
+          "shortName": "4",
+          "longName": null,
+          "type": "TRAM"
+        },
+        "BKK_3060": {
+          "id": "BKK_3060",
+          "shortName": "6",
+          "longName": null,
+          "type": "TRAM"
+        },
+        "BKK_0160": {
+          "id": "BKK_0160",
+          "shortName": "16",
+          "longName": null,
+          "type": "BUS"
+        }
+      },
+      "stops": {
+        "BKK_CSF00010": {
+          "id": "BKK_CSF00010",
+          "name": "Kossuth Lajos utca",
+          "lat": 47.55,
+          "lon": 18.96,
+          "locationType": 1,
+          "parentStationId": null,
+          "platformCode": null,
+          "routeIds": [
+            "BKK_3040"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        },
+        "BKK_F00010": {
+          "id": "BKK_F00010",
+          "name": "Kossuth Lajos utca",
+          "lat": 47.55,
+          "lon": 18.96,
+          "locationType": 0,
+          "parentStationId": "BKK_CSF00010",
+          "platformCode": null,
+          "routeIds": [
+            "BKK_3040"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        },
+        "BKK_CSF00020": {
+          "id": "BKK_CSF00020",
+          "name": "Kossuth Lajos utca",
+          "lat": 47.44,
+          "lon": 19.11,
+          "locationType": 1,
+          "parentStationId": null,
+          "platformCode": null,
+          "routeIds": [
+            "BKK_0160"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        },
+        "BKK_F00020": {
+          "id": "BKK_F00020",
+          "name": "Kossuth Lajos utca",
+          "lat": 47.44,
+          "lon": 19.11,
+          "locationType": 0,
+          "parentStationId": "BKK_CSF00020",
+          "platformCode": null,
+          "routeIds": [
+            "BKK_0160"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        },
+        "BKK_F00030": {
+          "id": "BKK_F00030",
+          "name": "Kossuth Lajos utca / Ady Endre út",
+          "lat": 47.43,
+          "lon": 19.07,
+          "locationType": 0,
+          "parentStationId": "BKK_CSF00030",
+          "platformCode": null,
+          "routeIds": [
+            "BKK_3060"
+          ],
+          "wheelchairBoarding": true,
+          "type": null
+        }
+      },
+      "trips": {},
+      "alerts": {}
+    },
+    "class": "entryWithReferences"
+  }
+}

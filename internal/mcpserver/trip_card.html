@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Trip</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --card: light-dark(#fff, #30302e);
+  --ink: light-dark(#141413, #faf9f5);
+  --mid: light-dark(#4a4944, #c9c7bd);
+  --line: light-dark(#e3e1d9, #474642);
+  --track: light-dark(#8a8880, #918f86);
+  --edge: light-dark(rgb(0 0 0 / .28), transparent);
+  --live: light-dark(#1f6b2b, #8fd68a);
+  --warn: light-dark(#5e4300, #f3cd74);
+  --warn-bg: light-dark(#f8ecd2, #463812);
+  --tight: light-dark(#8a3b00, #ffb776);
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; color: var(--ink); font: 14px/20px var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif) }
+section { max-width: 480px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; overflow-wrap: break-word }
+h1 { margin: 0; padding: 11px 16px 10px; font-size: 15px; font-weight: 600 }
+h1 span { color: var(--mid); font-weight: 400 }
+h1 small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--mid) }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: 12px }
+
+/* An option: closed until the person opens it */
+.opt { border-top: 1px solid var(--line) }
+.head { display: block; width: 100%; padding: 9px 16px 11px }
+.head:hover { background: color-mix(in srgb, var(--ink) 4%, transparent) }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 17px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums }
+.top i { flex: none; font-size: 15px; font-style: normal }
+.top i::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 10px; border: solid var(--track); border-width: 0 2px 2px 0; transform: rotate(45deg) }
+.on .top i::after { margin-bottom: 0; transform: rotate(225deg) }
+.why { display: block; font-size: 13px; line-height: 18px; color: var(--mid) }
+.now { color: var(--live); font-weight: 600 }
+.alert { color: var(--warn); font-weight: 600 }
+.gone :is(.top, li) { color: var(--mid) }
+.gone :is(.bar, .rail, .no) { opacity: .55 }
+.past { margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 18px; color: var(--mid) }
+
+/* Its bar: all options have one scale, unless a short ride needs room for its name */
+.bar { display: flex; height: 22px; margin-top: 6px; overflow: hidden }
+.run { display: flex; flex: none; align-items: center; min-width: max-content }
+.run span { flex-basis: 0 }
+.run .ride { min-width: max-content; height: 22px; padding: 0 5px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--edge); font-weight: 700; line-height: 22px; text-align: center }
+.run .walk { min-width: 7px; height: 4px; background: radial-gradient(circle, var(--track) 1.6px, transparent 1.9px) 0 0 / 7px 4px }
+.run .wait { height: 1px; background: var(--line) }
+
+/* Its rides, with the walks between them */
+ol { list-style: none; margin: 0; padding: 4px 16px 12px }
+li { display: grid; grid-template-columns: 46px 18px minmax(0, 1fr); gap: 0 10px }
+time { font-variant-numeric: tabular-nums }
+.foot, .foot + time, li:has(.foot) time { font-size: 13px; line-height: 18px; color: var(--mid) }
+.foot, li:has(.foot) time { padding: 6px 0 }
+.steps { justify-self: center; width: 4px; margin: 3px 0; background: radial-gradient(circle, var(--track) 1.6px, transparent 1.9px) 0 0 / 4px 7px space }
+.ride time { display: flex; flex-direction: column; justify-content: space-between; font-weight: 600 }
+.rail { justify-self: center; width: 8px; margin: 3px 0; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--edge) }
+.ride p { margin: 0 }
+.ride p:last-child { margin-top: 6px }
+.ride small { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--mid) }
+.no { display: inline-block; min-width: 32px; max-width: 100%; margin-right: 7px; padding: 0 6px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--edge); font-size: 13px; font-weight: 700; text-align: center }
+.note { margin: 0; padding: 0 16px 10px; font-size: 14px; line-height: 20px }
+.tight { color: var(--tight); font-weight: 600 }
+
+/* Notices */
+.warn { margin: 0 16px 10px; padding: 6px 10px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 13px; line-height: 18px }
+.warn b { display: block }
+.warn b::first-letter { text-transform: uppercase }
+.ride .warn { margin: 4px 0 }
+.msg { margin: 0; padding: 14px 16px; border-top: 1px solid var(--line); font-size: 16px; line-height: 22px }
+.msg small { display: block; margin-top: 2px; font-size: 14px; color: var(--mid) }
+.wait-line { height: 12px; border-radius: 6px; background: var(--line); animation: pulse 1.4s ease-in-out infinite }
+@keyframes pulse { 50% { opacity: .45 } }
+@media (prefers-reduced-motion: reduce) { .wait-line { animation: none } }
+
+footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 16px; border-top: 1px solid var(--line); font-size: 12px; line-height: 16px; color: var(--mid) }
+/* The button is low, so its ::after makes the place to touch 44 px high. */
+footer button { position: relative; flex: none; min-height: 32px; padding: 0 11px; border: 1px solid var(--track); border-radius: 8px; color: var(--ink); font-size: 13px; font-weight: 600 }
+footer button::after { content: ''; position: absolute; inset: -6px }
+footer button.go { background: var(--ink); border-color: var(--ink); color: var(--card) }
+footer button:disabled { cursor: default; opacity: .7 }
+</style>
+</head>
+<body>
+<section id="card"></section>
+<script>
+{
+// The card shows an answer of plan_trip_card, and refreshes it with plan_trip. It talks to the app around it with
+// the messages of MCP Apps, and loads nothing from anywhere else.
+
+const NB = '\u00a0';
+// In Hungarian the ending depends on how the last number is said. The server has the same rule.
+const onto = t => `${t}-${/([124579]|[145]0)$/.test(t) ? 're' : 'ra'}`;
+// A vehicle inside a sentence. HÉV stays as it is.
+const small = v => v === v.toUpperCase() ? v : v[0].toLowerCase() + v.slice(1);
+const TEXT = {
+  hu: {
+    vehicles: { bus: 'Busz', tram: 'Villamos', subway: 'Metró', trolleybus: 'Trolibusz', 'suburban railway': 'HÉV', rail: 'Vonat', coach: 'Távolsági busz', ferry: 'Hajó', funicular: 'Sikló', 'cable car': 'Libegő' },
+    ride: 'Járat', locale: 'hu', min: n => `${n}${NB}perc`, towards: (vehicle, to) => `${vehicle}, ${to} felé`,
+    leave: 'Indulás, séta', arrive: 'érkezés', walk: 'Séta', change: 'Átszállás, séta', stay: 'Átszállás ugyanitt',
+    spare: n => `${n}${NB}perc tartalék`, tight: 'szoros', missed: 'Nem éred el a csatlakozást',
+    onTime: 'élő, pontos', delayed: n => `élő, ${n}${NB}perc késés`, early: n => `élő, ${n}${NB}perccel korábban`,
+    live: `élő${NB}adat`, partly: `részben${NB}élő${NB}adat`, earlier: `korábbi${NB}élő${NB}adat`, partlyEarlier: `részben${NB}korábbi${NB}élő${NB}adat`, timetable: `menetrend${NB}szerint`,
+    fastest: 'leggyorsabb', leastWalk: 'legkevesebb séta', fewest: 'legkevesebb átszállás', direct: 'közvetlen', onFoot: 'végig gyalog',
+    departs: (vehicle, n, t, walk) => `A ${small(vehicle)} ${n > 60 ? `${t}-kor` : n > 0 ? `${n}${NB}perc múlva` : 'most'} indul${walk > 0 ? `, előtte ${walk}${NB}perc séta` : ''}.`,
+    before: n => `${n}${NB}perccel a határidő előtt`, late: (asked, arrive) => `${onto(asked)} kérted, ${arrive}-kor érsz oda`, gone: 'már elindult',
+    alert: 'BKK-közlemény', more: n => `és még ${n} közlemény`, booking: 'Csak előre foglalva jár',
+    today: 'Ma', tomorrow: 'Holnap', by: t => `érkezés ${t}-ig`, spot: 'Kiválasztott hely',
+    asOf: t => `Frissítve: ${t}`, old: t => `Az adatok ${t}-kor frissültek, azóta változhattak.`, oldGone: t => `Az adatok ${t}-kor frissültek, ezek a járatok már elindultak.`,
+    trip: 'Útvonal', loading: 'Útvonalak keresése…', refresh: 'Frissítés', refreshing: 'Frissítés…', again: 'Újra', failed: 'Nem sikerült frissíteni.',
+    none: ['Erre az időpontra nem találtam útvonalat.', 'Próbáld másik időponttal vagy közeli megállóval.'],
+    close: ['A két hely nagyon közel van egymáshoz.', 'Gyalog egyszerűbb.'],
+    paused: ['A BP Tranzit most szünetel.', 'Próbáld újra később.'],
+    day: ['Betelt a napi keret.', 'Éjfél után újra működik. Addig a BudapestGO segít.'],
+    minute: ['Most túl sok a kérés.', 'Várj egy percet, és próbáld újra.'],
+    down: ['Most nem érhető el a BKK élő adata.', 'Próbáld újra később.'],
+    fault: ['Most nem sikerült választ kapni.', 'Próbáld újra.'],
+    wrong: ['Ezt a keresést nem sikerült elvégezni.', 'Pontosítsd a megállót vagy az időpontot a beszélgetésben.'],
+  },
+  en: {
+    vehicles: { bus: 'Bus', tram: 'Tram', subway: 'Metro', trolleybus: 'Trolleybus', 'suburban railway': 'Suburban rail', rail: 'Train', coach: 'Coach', ferry: 'Boat', funicular: 'Funicular', 'cable car': 'Chairlift' },
+    ride: 'Ride', locale: 'en-GB', min: n => `${n}${NB}min`, towards: (vehicle, to) => `${vehicle} towards ${to}`,
+    leave: 'Leave, walk', arrive: 'arrive', walk: 'Walk', change: 'Change, walk', stay: 'Change here',
+    spare: n => `${n}${NB}min to spare`, tight: 'tight', missed: 'You miss this connection',
+    onTime: 'live, on time', delayed: n => `live, ${n}${NB}min late`, early: n => `live, ${n}${NB}min early`,
+    live: 'live', partly: `partly${NB}live`, earlier: `earlier${NB}live${NB}data`, partlyEarlier: `partly${NB}earlier${NB}live${NB}data`, timetable: 'timetable',
+    fastest: 'fastest', leastWalk: 'least walking', fewest: 'fewest changes', direct: 'direct', onFoot: 'on foot',
+    departs: (vehicle, n, t, walk) => `The ${small(vehicle)} departs ${n > 60 ? `at ${t}` : n > 0 ? `in ${n}${NB}min` : 'now'}${walk > 0 ? `, after ${walk}${NB}min on foot` : ''}.`,
+    before: n => `${n}${NB}min before the deadline`, late: (asked, arrive) => `you asked for ${asked}, you arrive at ${arrive}`, gone: 'already left',
+    alert: 'BKK notice', more: n => `and ${n} more notice${n > 1 ? 's' : ''}`, booking: 'Runs only if booked in advance',
+    today: 'Today', tomorrow: 'Tomorrow', by: t => `arrive by ${t}`, spot: 'Selected place',
+    asOf: t => `As of ${t}`, old: t => `This is from ${t} and may have changed.`, oldGone: t => `This is from ${t}. These have already left.`,
+    trip: 'Trip', loading: 'Looking for trips…', refresh: 'Refresh', refreshing: 'Refreshing…', again: 'Try again', failed: 'Refresh failed.',
+    none: ['No trip found for this time.', 'Try another time or a stop nearby.'],
+    close: ['The two places are very close to each other.', 'Walking is easier.'],
+    paused: ['BP Tranzit is paused for now.', 'Try again later.'],
+    day: ['The daily limit is used up.', 'It works again after midnight, Budapest time. Until then, BudapestGO will help.'],
+    minute: ['Too many requests right now.', 'Wait a minute, then try again.'],
+    down: ['BKK’s live data isn’t available now.', 'Try again later.'],
+    fault: ['No answer came this time.', 'Try again.'],
+    wrong: ['This search didn’t work.', 'Give the stop or the time more exactly in the conversation.'],
+  },
+};
+
+// html`...` escapes every value that isn't itself made by html`...`.
+class Safe { constructor(s) { this.s = s } }
+const escape = v => v instanceof Safe ? v.s : Array.isArray(v) ? v.map(escape).join('') : v === undefined || v === null || v === false ? '' :
+  String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const html = (parts, ...values) => new Safe(parts.reduce((out, p, i) => out + escape(values[i - 1]) + p));
+
+// Times look like 2026-12-25T12:21+01:00, always in Budapest time.
+const clock = t => t.slice(11, 16);
+const minute = t => Math.floor(Date.parse(t) / 60000);
+const between = (a, b) => minute(b) - minute(a);
+const inBudapest = (ms, options) => new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Budapest', ...options }).format(ms);
+const day = ms => inBudapest(ms, { dateStyle: 'short' });
+// offset returns the offset of Budapest at a time in minutes, such as +01:00.
+const offset = now => {
+  const ms = now * 60000, shown = Date.parse(inBudapest(ms, { dateStyle: 'short', timeStyle: 'short' }).replace(' ', 'T') + 'Z');
+  return `+0${(shown - ms) / 36e5}:00`;
+};
+const capital = s => s[0].toUpperCase() + s.slice(1);
+
+// paint returns the colours of a line. A light one gets a dark name. Any other
+// is darkened until a white name reads well on it.
+const luminance = rgb => {
+  const [r, g, b] = rgb.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return .2126 * r + .7152 * g + .0722 * b;
+};
+const paint = hex => {
+  let rgb = [0, 2, 4].map(i => parseInt((/^[0-9a-f]{6}$/i.test(hex) ? hex : '6B6A64').slice(i, i + 2), 16));
+  if (luminance(rgb) > .45) return `background:rgb(${rgb});color:#141413`;
+  while (1.05 / (luminance(rgb) + .05) < 5.2) rgb = rgb.map(v => v * .99);
+  return `background:rgb(${rgb.map(Math.round)});color:#fff`;
+};
+
+// SERVER_ERROR matches the errors that aren't about what was asked.
+const SERVER_ERROR = /again|wait|BKK|internal|cancelled/i;
+// REASONS tell those apart by their words. The first that matches holds.
+const REASONS = [['paused', /is paused/], ['day', /for today/], ['minute', /a minute/], ['down', /BKK/], ['fault', /./]];
+const STALE = 10; // minutes after which live data is old
+const state = { args: {}, data: null, error: '', open: 0, asked: undefined, canCall: false, busy: false, failed: false };
+const element = document.getElementById('card');
+const isWalk = leg => leg.mode === 'walk';
+const rides = trip => trip.legs.filter(l => !isWalk(l));
+const hasLeft = (trip, now) => minute((rides(trip)[0] || trip).depart) < now;
+
+const view = () => {
+  const T = TEXT[state.args.language] || TEXT.hu, { args, data } = state;
+  const now = Math.floor(Date.now() / 60000), trips = data?.trips || [];
+  const anyLive = trips.some(t => t.legs.some(l => l.live));
+  const allLeft = trips.length > 0 && trips.every(t => hasLeft(t, now));
+  const stale = allLeft || (anyLive && now - minute(data.as_of) >= STALE);
+  // What has left has one line together, unless all have left.
+  const shown = trip => allLeft || !hasLeft(trip, now);
+  const place = v => /^\s*-?\d+(\.\d+)?\s*,/.test(v) ? T.spot : v;
+
+  const bar = trip => {
+    const first = Math.min(...trips.map(t => minute(t.depart))), span = Math.max(1, Math.max(...trips.map(t => minute(t.arrive))) - first);
+    let at = minute(trip.depart);
+    const parts = trip.legs.map(l => {
+      const gap = minute(l.depart) - at;
+      at = Math.max(at, minute(l.arrive));
+      const grow = Math.max(0, between(l.depart, l.arrive));
+      return html`${gap > 0 && html`<span class="wait" style="flex-grow:${gap}"></span>`}${isWalk(l)
+        ? html`<span class="walk" style="flex-grow:${grow}"></span>`
+        : html`<span class="ride" style="flex-grow:${grow};${paint(l.color)}">${l.line}</span>`}`;
+    });
+    return html`<span class="bar" aria-hidden="true"><span style="flex:0 1 ${(minute(trip.depart) - first) / span * 100}%"></span><span class="run" style="width:${between(trip.depart, trip.arrive) / span * 100}%">${parts}</span></span>`;
+  };
+
+  const spare = n => n < 0 ? html`<span class="tight">${T.missed}</span>` : n < 2 ? html`<span class="tight">${T.spare(n)}, ${T.tight}</span>` : T.spare(n);
+  const onFoot = (time, content) => html`<li><time>${time}</time><span class="steps"></span><div class="foot">${content}</div></li>`;
+  const stops = trip => html`<ol>${trip.legs.map((l, i) => {
+    const before = trip.legs[i - 1], after = trip.legs[i + 1], minutes = between(l.depart, l.arrive);
+    if (isWalk(l)) {
+      const length = `${l.walk_distance_m || 0}${NB}m${minutes > 0 ? `, ${T.min(minutes)}` : ''}`;
+      if (before && after) return onFoot('', html`${T.change} ${length}, ${spare(between(l.arrive, after.depart))}`);
+      return before ? onFoot(clock(l.arrive), `${T.walk} ${length}, ${T.arrive}`) : onFoot(clock(l.depart), `${after ? T.leave : T.walk} ${length}`);
+    }
+    const vehicle = T.vehicles[l.mode] || T.ride, late = l.delay_minutes || 0, live = l.live && !stale;
+    return html`${before && !isWalk(before) && onFoot('', html`${T.stay}, ${spare(between(before.arrive, l.depart))}`)}
+      <li class="ride"><time><span>${clock(l.depart)}</span><span>${clock(l.arrive)}</span></time><span class="rail" style="${paint(l.color)}"></span><div>
+        <p><span class="no" style="${paint(l.color)}">${l.line || vehicle}</span>${place(l.from)}</p>
+        <small>${l.headsign ? T.towards(vehicle, l.headsign) : vehicle}, <span class="${live && 'now'}">${!l.live ? T.timetable : stale ? T.earlier : late > 0 ? T.delayed(late) : late < 0 ? T.early(-late) : T.onTime}</span></small>
+        ${l.needs_booking && html`<small class="tight">${T.booking}</small>`}
+        ${(l.alerts || []).map(a => html`<div class="warn"><b>${a.title}</b>${a.details !== a.title && a.details}</div>`)}
+        ${l.more_alerts > 0 && html`<div class="warn">${T.more(l.more_alerts)}</div>`}
+        <p>${place(l.to)}</p>
+      </div></li>`;
+  })}</ol>`;
+
+  // The one trip with the lowest value, if it is alone with it.
+  const best = value => {
+    const all = trips.map(t => shown(t) ? value(t) : Infinity), low = Math.min(...all);
+    return all.filter(v => v === low).length === 1 && trips.length > 1 ? all.indexOf(low) : -1;
+  };
+  const fastest = best(t => between(t.depart, t.arrive)), leastWalk = best(t => t.walk_distance_m), fewest = best(t => t.transfers);
+  const deadline = args.arrive_by && state.asked?.slice(11);
+
+  const option = (trip, i) => {
+    if (!shown(trip)) return '';
+    const on = i === state.open, left = hasLeft(trip, now), ridden = rides(trip), live = ridden.filter(l => l.live).length;
+    const facts = [];
+    // Where the person is, nobody knows. So the card says when the vehicle departs and how long the walk to it is, and
+    // not when to set out.
+    const first = ridden[0], walk = first && isWalk(trip.legs[0]) ? between(trip.legs[0].depart, trip.legs[0].arrive) : 0;
+    const start = first && T.departs(T.vehicles[first.mode] || T.ride, minute(first.depart) - now, clock(first.depart), walk);
+    // The first fact starts a sentence, whether it is plain or coloured.
+    const add = (text, colour) => {
+      if (!facts.length) text = capital(text);
+      facts.push(colour ? html`<span class="${colour}">${text}</span>` : text);
+    };
+    if (left) add(T.gone);
+    else if (deadline) {
+      const early = minute(state.asked + trip.arrive.slice(16)) - minute(trip.arrive);
+      add(early < 0 ? T.late(deadline, clock(trip.arrive)) : T.before(early));
+    }
+    if (i === fastest) add(T.fastest);
+    else if (i === leastWalk) add(T.leastWalk);
+    else if (i === fewest && trip.transfers) add(T.fewest);
+    if (!trip.transfers) add(ridden.length ? T.direct : T.onFoot);
+    if (!left && ridden.length) {
+      if (!live) add(T.timetable);
+      else if (stale) add(live === ridden.length ? T.earlier : T.partlyEarlier);
+      else add(live === ridden.length ? T.live : T.partly, 'now');
+    }
+    if (ridden.some(l => l.alerts?.length)) add(T.alert, 'alert');
+    return html`<div class="opt ${on && 'on'} ${left && 'gone'}">
+      <button type="button" class="head" id="option-${i}" data-option="${i}" aria-expanded="${String(on)}">
+        <span class="top"><b>${clock(trip.depart)}–${clock(trip.arrive)}</b><i>${T.min(between(trip.depart, trip.arrive))}</i></span>
+        <span class="why">${!left && !deadline && start && html`<strong>${start}</strong> `}${facts.map((f, n) => html`${n > 0 && ', '}${f}`)}</span>
+        ${bar(trip)}
+      </button>${on && stops(trip)}</div>`;
+  };
+  const past = () => {
+    const gone = trips.filter(t => !shown(t));
+    return gone.length > 0 && html`<p class="past">${capital(T.gone)}: ${gone.map(t => `${clock(t.depart)} (${rides(t).map(l => l.line).join(', ') || T.onFoot})`).join('; ')}</p>`;
+  };
+
+  const heading = () => {
+    const from = data?.from || args.from || '', to = data?.to || args.to || '';
+    // An ID says nothing to a person, so it isn't shown before the answer names it.
+    if (!data && [from, to].some(v => !v || /^[A-Za-z]+_[\w-]+$/.test(v))) return html`<h1>${state.error ? T.trip : T.loading}</h1>`;
+    let when = '';
+    if (trips.length) {
+      const date = trips[0].depart.slice(0, 10);
+      if (date !== day(Date.now())) {
+        const long = new Intl.DateTimeFormat(T.locale, { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(date));
+        when = date === day(Date.now() + 864e5) ? `${T.tomorrow}, ${long}` : long;
+      } else if (deadline) when = T.today;
+      if (deadline) when += `, ${T.by(deadline)}`;
+    }
+    return html`<h1>${place(from)} <span>→</span> ${place(to)}${when && html`<small>${when}</small>`}</h1>`;
+  };
+  const message = ([title, more]) => html`<p class="msg">${title}<small>${more}</small></p>`;
+
+  let body, button = T.refresh, strong = stale || state.failed;
+  if (state.error) {
+    const reason = SERVER_ERROR.test(state.error) && REASONS.find(([, words]) => words.test(state.error))[0];
+    body = message(T[reason || 'wrong']);
+    button = reason && reason !== 'day' && T.again;
+  } else if (!data) {
+    body = [1, 2, 3].map(() => html`<div class="opt" style="padding:12px 16px"><div class="wait-line" style="width:45%"></div><div class="wait-line" style="width:70%;margin-top:8px"></div><div class="wait-line" style="height:22px;margin-top:8px"></div></div>`);
+    button = false;
+  } else if (!trips.length) {
+    const close = /too close/i.test(data.note || '');
+    body = data.message ? html`<p class="msg">${data.message}</p>` : message(close ? T.close : T.none);
+    button = !close && T.refresh;
+  } else {
+    body = html`${stale && html`<p class="warn">${(allLeft ? T.oldGone : T.old)(clock(data.as_of))}</p>`}${data.message && !trips.some(t => hasLeft(t, now)) && html`<p class="note">${data.message}</p>`}${trips.map(option)}${past()}`;
+  }
+  if (state.failed) button = T.again;
+  if (state.busy) button = T.refreshing;
+  return html`${heading()}<div aria-busy="${String(!data && !state.error)}">${body}</div>
+    <footer><span role="status">${!data && !state.error ? T.loading : html`${state.failed && html`<span class="tight">${T.failed}</span> `}${data && html`${T.asOf(clock(data.as_of))}<br>`}${data?.attribution || 'Adatok forrása: BKK Zrt., CC BY 4.0'}`}</span>
+    ${state.canCall && button && html`<button type="button" id="refresh" class="${strong && 'go'}" ${state.busy ? new Safe('disabled') : ''}>${button}</button>`}</footer>`;
+};
+
+// askedTime reads the time of a question as the server does, and returns it in Budapest time, such as
+// 2026-12-25T12:21. A time without a date is the next one after the answer, or one that had only just passed.
+const askedTime = (v, asOf) => {
+  v = (v || '').trim();
+  if (/T.*(Z|[+-]\d\d:?\d\d)$/i.test(v) && !isNaN(Date.parse(v))) return inBudapest(Date.parse(v), { dateStyle: 'short', timeStyle: 'short' }).replace(' ', 'T');
+  if (/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/.test(v)) return v.slice(0, 16).replace(' ', 'T');
+  const time = v.match(/^\d\d?:\d\d$/)?.[0].padStart(5, '0');
+  if (!time || !asOf) return undefined;
+  const on = date => `${date}T${time}`, date = asOf.slice(0, 10);
+  return minute(asOf) - minute(on(date) + asOf.slice(16)) <= 10 ? on(date) : on(new Date(Date.parse(date) + 864e5).toISOString().slice(0, 10));
+};
+
+const draw = () => {
+  if (state.data) state.asked ??= askedTime(state.args.time, state.data.as_of);
+  const focused = document.activeElement?.id;
+  document.documentElement.lang = TEXT[state.args.language] ? state.args.language : 'hu';
+  element.innerHTML = view().s;
+  if (focused) document.getElementById(focused)?.focus();
+};
+
+// sameTrip finds a trip among others by its rides, and returns its place or -1. Of those that differ only in time, it
+// takes the nearest one.
+const sameTrip = (trip, others) => {
+  const route = t => JSON.stringify(rides(t).map(l => [l.line, l.from, l.to]));
+  const distance = t => trip && route(t) === route(trip) ? Math.abs(between(trip.depart, t.depart)) : Infinity;
+  const nearest = Math.min(...others.map(distance));
+  return nearest < Infinity ? others.findIndex(t => distance(t) === nearest) : -1;
+};
+
+// show takes an answer of plan_trip, and reports whether it was a good one.
+const show = result => {
+  let data = result?.structuredContent;
+  const text = result?.content?.find(c => c.type === 'text')?.text || '';
+  if (!data && !result?.isError) try { data = JSON.parse(text) } catch { /* not an answer */ }
+  if (result?.isError || !Array.isArray(data?.trips)) {
+    if (!state.data) state.error = text || 'unknown';
+    return false;
+  }
+  // The assistant recommends, not the card: it opens an option only if there is no other. A refresh keeps open what
+  // the person opened.
+  const open = state.data ? sameTrip(state.data.trips[state.open], data.trips) : data.trips.length === 1 ? 0 : -1;
+  Object.assign(state, { data, error: '', open, asked: undefined });
+  return true;
+};
+
+// Messages to and from the app around the card.
+let last = 0;
+const waiting = new Map();
+const send = message => parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
+const request = (method, params) => new Promise((resolve, reject) => {
+  const id = ++last;
+  waiting.set(id, { resolve, reject });
+  send({ id, method, params });
+});
+const context = c => {
+  if (c?.theme) document.documentElement.dataset.theme = c.theme;
+  const font = c?.styles?.variables?.['--font-sans'];
+  if (font) document.documentElement.style.setProperty('--font-sans', font);
+};
+const notifications = {
+  'ui/notifications/tool-input': p => { state.args = p?.arguments || {}; draw() },
+  'ui/notifications/tool-result': p => { show(p); draw() },
+  'ui/notifications/tool-cancelled': () => { if (!state.data) { state.error = 'cancelled'; draw() } },
+  'ui/notifications/host-context-changed': context,
+};
+addEventListener('message', e => {
+  if (e.source !== parent || e.data?.jsonrpc !== '2.0') return;
+  const { id, method, params, result, error } = e.data;
+  if (method) {
+    if (id === undefined) notifications[method]?.(params);
+    else if (method === 'ping' || method === 'ui/resource-teardown') send({ id, result: {} });
+    else send({ id, error: { code: -32601, message: 'Method not found' } });
+  } else if (waiting.has(id)) {
+    const { resolve, reject } = waiting.get(id);
+    waiting.delete(id);
+    if (error) reject(error); else resolve(result);
+  }
+});
+
+const refresh = async () => {
+  const args = { ...state.args }, now = Math.floor(Date.now() / 60000);
+  // The time that was asked stays until it is over. Then ask for now. Its date goes along, because tomorrow has the
+  // same time.
+  if (state.asked) args.time = state.asked;
+  if (state.asked && minute(state.asked + offset(now)) < now) { delete args.time; delete args.arrive_by }
+  Object.assign(state, { busy: true, failed: false });
+  draw();
+  const before = state.args;
+  state.args = args;
+  const tooLong = new Promise((_, reject) => setTimeout(reject, 30000));
+  const good = await Promise.race([request('tools/call', { name: 'plan_trip', arguments: args }), tooLong]).then(show, () => false);
+  if (!good) state.args = before;
+  Object.assign(state, { busy: false, failed: !good && !!state.data });
+  draw();
+};
+element.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.id === 'refresh') { refresh(); return }
+  const i = +button.dataset.option;
+  state.open = state.open === i ? -1 : i;
+  draw();
+});
+
+draw();
+new ResizeObserver(() => send({ method: 'ui/notifications/size-changed', params: { height: Math.ceil(element.getBoundingClientRect().height) } })).observe(element);
+// The countdown moves on, and live data gets old.
+let shown = 0;
+setInterval(() => {
+  const now = Math.floor(Date.now() / 60000);
+  if (now !== shown && state.data && !state.busy) draw();
+  shown = now;
+}, 5000);
+request('ui/initialize', {
+  protocolVersion: '2026-01-26',
+  appInfo: { name: 'bp-tranzit-trip-card', version: '1' },
+  appCapabilities: { availableDisplayModes: ['inline'] },
+}).then(r => {
+  state.canCall = !!r?.hostCapabilities?.serverTools;
+  context(r?.hostContext);
+  draw();
+  send({ method: 'ui/notifications/initialized' });
+}, () => {});
+}
+</script>
+</body>
+</html>

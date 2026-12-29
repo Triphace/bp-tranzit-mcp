@@ -1,0 +1,13 @@
+{{define "content"}}{{with .Page}}
+<div class="head">
+  <h1>Események</h1>
+  <nav class="pick" aria-label="Szűrés">{{range .Filters}}<a href="{{.Query}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>
+</div>
+{{if .Rows}}
+<table class="events">
+  <thead><tr><th scope="col">Mikor</th><th scope="col">Fajta</th><th scope="col">Mi történt</th></tr></thead>
+  <tbody>{{range .Rows}}<tr><td>{{.When}}</td><td><span class="kind {{.Class}}">{{.Kind}}</span></td><td>{{.Text}}</td></tr>{{end}}</tbody>
+</table>
+{{else}}<p>Az elmúlt 30 napban nem volt ilyen esemény.</p>{{end}}
+<p class="small">Kérdés és megálló itt sincs, mert a szerver nem naplózza. Hálózati cím csak akkor látszik, ha elérte a napi korlátját. {{$.Refreshed}}-kor frissítve.</p>
+{{end}}{{end}}

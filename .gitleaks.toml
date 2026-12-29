@@ -1,0 +1,12 @@
+# Settings of the secret scanner that CI runs over the whole history.
+
+[extend]
+useDefault = true
+
+# BKK's API takes the key in the address and repeats the address in its
+# answers. The default rules don't notice that.
+[[rules]]
+id = "bkk-api-key"
+description = "API key in the address of a request"
+regex = '''[?&]key=([0-9A-Za-z_-]{16,})'''
+keywords = ["key="]

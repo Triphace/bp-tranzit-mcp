@@ -1,0 +1,116 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "outOfRange": false,
+    "list": [
+      {
+        "id": "BKK_F00009",
+        "name": "Messze utca",
+        "lat": 47.511,
+        "lon": 19.029,
+        "locationType": 0,
+        "parentStationId": null,
+        "platformCode": null,
+        "routeIds": [
+          "BKK_0160"
+        ],
+        "wheelchairBoarding": true,
+        "type": null
+      },
+      {
+        "id": "BKK_F00004",
+        "name": "Dékán utca",
+        "lat": 47.5085,
+        "lon": 19.026,
+        "locationType": 0,
+        "parentStationId": null,
+        "platformCode": null,
+        "routeIds": [
+          "BKK_0160"
+        ],
+        "wheelchairBoarding": true,
+        "type": null
+      },
+      {
+        "id": "BKK_F00001",
+        "name": "Széll Kálmán tér M",
+        "lat": 47.5074,
+        "lon": 19.0241,
+        "locationType": 0,
+        "parentStationId": "BKK_CSF00001",
+        "platformCode": "1",
+        "routeIds": [
+          "BKK_3040",
+          "BKK_3060"
+        ],
+        "wheelchairBoarding": true,
+        "type": null
+      },
+      {
+        "id": "BKK_F00002",
+        "name": "Széll Kálmán tér M",
+        "lat": 47.507,
+        "lon": 19.0246,
+        "locationType": 0,
+        "parentStationId": "BKK_CSF00001",
+        "platformCode": "B",
+        "routeIds": [
+          "BKK_0160"
+        ],
+        "wheelchairBoarding": true,
+        "type": null
+      }
+    ],
+    "references": {
+      "agencies": {
+        "BKK_BKK": {
+          "id": "BKK_BKK",
+          "name": "BKK"
+        }
+      },
+      "routes": {
+        "BKK_3040": {
+          "id": "BKK_3040",
+          "shortName": "4",
+          "longName": null,
+          "type": "TRAM",
+          "agencyId": "BKK_BKK",
+          "color": "FFD800"
+        },
+        "BKK_3060": {
+          "id": "BKK_3060",
+          "shortName": "6",
+          "longName": null,
+          "type": "TRAM",
+          "agencyId": "BKK_BKK",
+          "color": "FFD800"
+        },
+        "BKK_5100": {
+          "id": "BKK_5100",
+          "shortName": "M2",
+          "longName": null,
+          "type": "SUBWAY",
+          "agencyId": "BKK_BKK",
+          "color": "E41F18"
+        },
+        "BKK_0160": {
+          "id": "BKK_0160",
+          "shortName": "16",
+          "longName": null,
+          "type": "BUS",
+          "agencyId": "BKK_BKK",
+          "color": "009FE3"
+        }
+      },
+      "stops": {},
+      "trips": {},
+      "alerts": {}
+    },
+    "class": "listWithReferences"
+  }
+}

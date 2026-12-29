@@ -1,0 +1,29 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "entry": {
+      "requestParameters": {},
+      "plan": null,
+      "error": {
+        "id": 400,
+        "message": "SYSTEM_ERROR",
+        "msg": "made-up text that must not be passed on",
+        "missing": [],
+        "noPath": false
+      }
+    },
+    "references": {
+      "agencies": {},
+      "routes": {},
+      "stops": {},
+      "trips": {},
+      "alerts": {}
+    },
+    "class": "entryWithReferences"
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "entry": {
+      "query": "",
+      "stopIds": [],
+      "routeIds": [],
+      "alertIds": [
+        "BKK_A3",
+        "BKK_A1",
+        "BKK_A4",
+        "BKK_A2"
+      ]
+    },
+    "references": {
+      "agencies": {
+        "BKK_BKK": {
+          "id": "BKK_BKK",
+          "name": "BKK"
+        }
+      },
+      "routes": {
+        "BKK_3040": {
+          "id": "BKK_3040",
+          "shortName": "4",
+          "longName": null,
+          "type": "TRAM",
+          "agencyId": "BKK_BKK",
+          "color": "FFD800"
+        },
+        "BKK_3060": {
+          "id": "BKK_3060",
+          "shortName": "6",
+          "longName": null,
+          "type": "TRAM",
+          "agencyId": "BKK_BKK",
+          "color": "FFD800"
+        },
+        "BKK_5100": {
+          "id": "BKK_5100",
+          "shortName": "M2",
+          "longName": null,
+          "type": "SUBWAY",
+          "agencyId": "BKK_BKK",
+          "color": "E41F18"
+        },
+        "BKK_0160": {
+          "id": "BKK_0160",
+          "shortName": "16",
+          "longName": null,
+          "type": "BUS",
+          "agencyId": "BKK_BKK",
+          "color": "009FE3"
+        }
+      },
+      "stops": {},
+      "trips": {},
+      "alerts": {
+        "BKK_A1": {
+          "id": "BKK_A1",
+          "start": 1797937200,
+          "end": 1798110000,
+          "routeIds": [
+            "BKK_3060",
+            "BKK_3040"
+          ],
+          "stopIds": [],
+          "url": {
+            "someTranslation": "https://bkk.hu/a1",
+            "translations": {
+              "hu": "https://bkk.hu/a1"
+            }
+          },
+          "header": {
+            "someTranslation": "Pályafelújítás",
+            "translations": {
+              "hu": "Pályafelújítás",
+              "en": "Track works"
+            }
+          },
+          "description": {
+            "someTranslation": "<p>A 4-es &eacute;s a 6-os villamos <b>rövidebb útvonalon</b> jár.</p><ul><li>Pótlóbusz közlekedik</li></ul>",
+            "translations": {
+              "hu": "<p>A 4-es &eacute;s a 6-os villamos <b>rövidebb útvonalon</b> jár.</p><ul><li>Pótlóbusz közlekedik</li></ul>",
+              "en": "<p>Trams 4 &amp; 6 run on a shorter route.</p>"
+            }
+          }
+        },
+        "BKK_A2": {
+          "id": "BKK_A2",
+          "start": 1798023000,
+          "routeIds": [
+            "BKK_5100"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Hosszabb követési idő",
+            "translations": {
+              "hu": "Hosszabb követési idő"
+            }
+          },
+          "description": {
+            "someTranslation": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "translations": {
+              "hu": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            }
+          }
+        },
+        "BKK_A3": {
+          "id": "BKK_A3",
+          "start": 1798027200,
+          "end": 1798030800,
+          "routeIds": [
+            "BKK_0160"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Terelés",
+            "translations": {
+              "hu": "Terelés"
+            }
+          },
+          "description": null
+        },
+        "BKK_A4": {
+          "id": "BKK_A4",
+          "start": 1798016400,
+          "end": 1798020000,
+          "routeIds": [
+            "BKK_0160"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Lejárt",
+            "translations": {
+              "hu": "Lejárt"
+            }
+          },
+          "description": null
+        }
+      }
+    },
+    "class": "entryWithReferences"
+  }
+}

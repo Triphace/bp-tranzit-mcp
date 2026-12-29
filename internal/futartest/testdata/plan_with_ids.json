@@ -1,0 +1,270 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "entry": {
+      "requestParameters": {},
+      "plan": {
+        "date": 1798023600000,
+        "from": {
+          "name": "Origin",
+          "lat": 47.5,
+          "lon": 19.0,
+          "platformCode": null
+        },
+        "to": {
+          "name": "Destination",
+          "lat": 47.5,
+          "lon": 19.0,
+          "platformCode": null
+        },
+        "itineraries": [
+          {
+            "startTime": 1798023720000,
+            "endTime": 1798027440000,
+            "duration": 3720,
+            "transfers": 0,
+            "walkDistance": 4300,
+            "legs": [
+              {
+                "mode": "WALK",
+                "startTime": 1798023720000,
+                "endTime": 1798027440000,
+                "duration": 3720000,
+                "distance": 4300,
+                "from": {
+                  "name": "Széll Kálmán tér M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "to": {
+                  "name": "Klinikák M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "departureDelay": 0,
+                "realTime": false,
+                "alertIds": []
+              }
+            ]
+          },
+          {
+            "startTime": 1798023720000,
+            "endTime": 1798025220000,
+            "duration": 1500,
+            "transfers": 1,
+            "walkDistance": 412.6,
+            "legs": [
+              {
+                "mode": "WALK",
+                "startTime": 1798023720000,
+                "endTime": 1798023780000,
+                "duration": 60000,
+                "distance": 60.2,
+                "from": {
+                  "name": "Széll Kálmán tér M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "to": {
+                  "name": "Gate",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "departureDelay": 0,
+                "realTime": false,
+                "alertIds": []
+              },
+              {
+                "mode": "WALK",
+                "startTime": 1798023780000,
+                "endTime": 1798023900000,
+                "duration": 120000,
+                "distance": 120.4,
+                "from": {
+                  "name": "Gate",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "to": {
+                  "name": "Széll Kálmán tér M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "departureDelay": 0,
+                "realTime": false,
+                "alertIds": []
+              },
+              {
+                "mode": "SUBWAY",
+                "startTime": 1798023900000,
+                "endTime": 1798024320000,
+                "duration": 420000,
+                "distance": 2900,
+                "from": {
+                  "name": "Széll Kálmán tér M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "to": {
+                  "name": "Astoria M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "departureDelay": 0,
+                "realTime": false,
+                "routeShortName": "M2",
+                "headsign": "Örs vezér tere M+H",
+                "alertIds": [],
+                "routeColor": "E41F18"
+              },
+              {
+                "mode": "TRAM",
+                "startTime": 1798024440000,
+                "endTime": 1798025040000,
+                "duration": 600000,
+                "distance": 1900,
+                "from": {
+                  "name": "Astoria M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "to": {
+                  "name": "Corvin-negyed M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "departureDelay": 95,
+                "realTime": true,
+                "routeShortName": "6",
+                "headsign": "Móricz Zsigmond körtér M",
+                "alertIds": [
+                  "BKK_A1",
+                  "BKK_A2",
+                  "BKK_A3",
+                  "BKK_GONE"
+                ],
+                "routeColor": "red;}"
+              },
+              {
+                "mode": "WALK",
+                "startTime": 1798025040000,
+                "endTime": 1798025220000,
+                "duration": 180000,
+                "distance": 232,
+                "from": {
+                  "name": "Corvin-negyed M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "to": {
+                  "name": "Klinikák M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "departureDelay": 0,
+                "realTime": false,
+                "alertIds": []
+              }
+            ]
+          }
+        ]
+      },
+      "error": null
+    },
+    "references": {
+      "agencies": {
+        "BKK_BKK": {
+          "id": "BKK_BKK",
+          "name": "BKK"
+        }
+      },
+      "routes": {},
+      "stops": {},
+      "trips": {},
+      "alerts": {
+        "BKK_A1": {
+          "id": "BKK_A1",
+          "start": 1797937200,
+          "end": 1798110000,
+          "routeIds": [
+            "BKK_3060"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "megállóáthelyezés",
+            "translations": {
+              "hu": "megállóáthelyezés",
+              "en": "stop moved"
+            }
+          },
+          "description": {
+            "someTranslation": "<p>A 6-os villamos <b>máshol</b> áll meg.</p>",
+            "translations": {
+              "hu": "<p>A 6-os villamos <b>máshol</b> áll meg.</p>",
+              "en": "<p>Tram 6 stops <b>elsewhere</b>.</p>"
+            }
+          }
+        },
+        "BKK_A2": {
+          "id": "BKK_A2",
+          "start": 1797937200,
+          "end": 1798023600,
+          "routeIds": [
+            "BKK_3060"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Ended before the ride",
+            "translations": {
+              "hu": "Ended before the ride"
+            }
+          },
+          "description": {
+            "someTranslation": "",
+            "translations": {
+              "hu": ""
+            }
+          }
+        },
+        "BKK_A3": {
+          "id": "BKK_A3",
+          "start": 1798110000,
+          "routeIds": [
+            "BKK_3060"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Starts after the ride",
+            "translations": {
+              "hu": "Starts after the ride"
+            }
+          },
+          "description": {
+            "someTranslation": "",
+            "translations": {
+              "hu": ""
+            }
+          }
+        }
+      }
+    },
+    "class": "entryWithReferences"
+  }
+}

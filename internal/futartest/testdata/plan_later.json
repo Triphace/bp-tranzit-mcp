@@ -1,0 +1,72 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "entry": {
+      "requestParameters": {},
+      "plan": {
+        "date": 1798023600000,
+        "from": {
+          "name": "Origin",
+          "lat": 47.5,
+          "lon": 19.0,
+          "platformCode": null
+        },
+        "to": {
+          "name": "Destination",
+          "lat": 47.5,
+          "lon": 19.0,
+          "platformCode": null
+        },
+        "itineraries": [
+          {
+            "startTime": 1798024800000,
+            "endTime": 1798026000000,
+            "duration": 1200,
+            "transfers": 0,
+            "walkDistance": 0,
+            "legs": [
+              {
+                "mode": "BUS",
+                "startTime": 1798024800000,
+                "endTime": 1798026000000,
+                "duration": 1200000,
+                "distance": 3100,
+                "from": {
+                  "name": "Dékán utca",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "to": {
+                  "name": "Astoria M",
+                  "lat": 47.5,
+                  "lon": 19.0,
+                  "platformCode": null
+                },
+                "departureDelay": 0,
+                "realTime": false,
+                "requiresBooking": true,
+                "routeShortName": "16",
+                "headsign": "Deák Ferenc tér M"
+              }
+            ]
+          }
+        ]
+      },
+      "error": null
+    },
+    "references": {
+      "agencies": {},
+      "routes": {},
+      "stops": {},
+      "trips": {},
+      "alerts": {}
+    },
+    "class": "entryWithReferences"
+  }
+}

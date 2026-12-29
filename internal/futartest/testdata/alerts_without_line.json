@@ -1,0 +1,95 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "entry": {
+      "query": "",
+      "stopIds": [],
+      "routeIds": [],
+      "alertIds": [
+        "BKK_B1",
+        "BKK_B2",
+        "BKK_B3",
+        "BKK_B4"
+      ]
+    },
+    "references": {
+      "agencies": {},
+      "routes": {
+        "BKK_5100": {
+          "id": "BKK_5100",
+          "shortName": "M2",
+          "longName": null,
+          "type": "SUBWAY",
+          "agencyId": "BKK_BKK",
+          "color": "E41F18"
+        }
+      },
+      "stops": {},
+      "trips": {},
+      "alerts": {
+        "BKK_B1": {
+          "id": "BKK_B1",
+          "start": 1798022000,
+          "routeIds": [],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Késés 1",
+            "translations": {
+              "hu": "Késés 1"
+            }
+          },
+          "description": null
+        },
+        "BKK_B2": {
+          "id": "BKK_B2",
+          "start": 1798010000,
+          "routeIds": [
+            "BKK_5100"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Lift",
+            "translations": {
+              "hu": "Lift"
+            }
+          },
+          "description": null
+        },
+        "BKK_B3": {
+          "id": "BKK_B3",
+          "start": 1798023000,
+          "routeIds": [],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Késés 2",
+            "translations": {
+              "hu": "Késés 2"
+            }
+          },
+          "description": null
+        },
+        "BKK_B4": {
+          "id": "BKK_B4",
+          "start": 1798027200,
+          "routeIds": [
+            "BKK_5100"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Terelés",
+            "translations": {
+              "hu": "Terelés"
+            }
+          },
+          "description": null
+        }
+      }
+    },
+    "class": "entryWithReferences"
+  }
+}

@@ -1,0 +1,59 @@
+{{define "content"}}{{with .Page}}
+<h1>Vezérlés</h1>
+{{if .Off}}
+<p class="note">A vezérlés nincs bekapcsolva: az oldal nem kapott tárolót a beállításokhoz (<code>FIRESTORE_COLLECTION</code>). A bekapcsolás lépései a <code>docs/admin.md</code> fájlban vannak.</p>
+{{else}}
+{{if .Flash}}<p class="note{{if .Failed}} warn{{end}}" role="status">{{.Flash}}</p>{{end}}
+{{with .Failure}}<p class="note warn">A beállítások most nem olvashatók, ezért az űrlapok nem a tárolt állapotot mutatják. Ne ments, amíg ez nem múlik el. A hiba: {{.}}</p>{{end}}
+<p class="small">A szerver a mentés után a következő hívásnál, legfeljebb fél perc múlva veszi át a változást.{{with .Written}} Utolsó mentés: {{.}}.{{end}}</p>
+
+<section aria-labelledby="h-state">
+  <h2 id="h-state">Állapot és üzenet</h2>
+  {{if .Fixed}}<p class="note warn">A szerver a saját beállítása (<code>PAUSED</code>) miatt szünetel. Ezt innen nem lehet feloldani, csak új deployjal.</p>{{end}}
+  <form method="post" action="/vezerles" class="set">
+    <input type="hidden" name="jel" value="{{.Token}}">
+    <input type="hidden" name="mit" value="allapot">
+    <fieldset>
+      <legend>A szerver állapota</legend>
+      <label class="choice"><input type="radio" name="allapot" value="fut"{{if eq .State ""}} checked{{end}}> <span><b>Fut.</b> A szokott módon válaszol, üzenet nem megy.</span></label>
+      <label class="choice"><input type="radio" name="allapot" value="uzenettel"{{if eq .State "notice"}} checked{{end}}> <span><b>Fut, üzenettel.</b> Minden válasz mellé megy az üzenet, a hibás válaszok mellé is.</span></label>
+      <label class="choice"><input type="radio" name="allapot" value="szunet"{{if eq .State "paused"}} checked{{end}}> <span><b>Szünetel.</b> A válaszok helyett az üzenet megy, a BKK-hoz nem megy kérés.</span></label>
+    </fieldset>
+    <label class="field" for="uzenet">Üzenet a felhasználóknak</label>
+    <textarea id="uzenet" name="uzenet" rows="3" maxlength="{{.Max}}" aria-describedby="uzenet-help">{{.Message}}</textarea>
+    <p class="small" id="uzenet-help">Legfeljebb {{.Max}} karakter, egy bekezdés. Az asszisztens kapja meg, és ő mondja el a felhasználónak, a saját szavaival is lehet. Amíg az állapot „Fut”, a szöveg csak itt van elmentve, nem megy ki.</p>
+    <button type="submit">Állapot mentése</button>
+  </form>
+</section>
+
+<section aria-labelledby="h-limit">
+  <h2 id="h-limit">Napi BKK-keret</h2>
+  <form method="post" action="/vezerles" class="set">
+    <input type="hidden" name="jel" value="{{.Token}}">
+    <input type="hidden" name="mit" value="keret">
+    <label class="field" for="keret">Legfeljebb ennyi kérés mehet a BKK-hoz egy nap</label>
+    <input class="short" type="number" id="keret" name="keret" min="1" max="1000000" inputmode="numeric" value="{{.Limit}}" aria-describedby="keret-help">
+    <p class="small" id="keret-help">{{if .Started}}A szerver saját kerete {{.Started}}. {{end}}Innen csak csökkenteni lehet: a saját keretnél nagyobb szám nem emeli meg. Üresen hagyva a saját keret érvényes. Emelni új deployjal lehet.</p>
+    <button type="submit">Keret mentése</button>
+  </form>
+</section>
+
+<section aria-labelledby="h-blocked">
+  <h2 id="h-blocked">Tiltott hálózatok</h2>
+  {{if .Blocked}}
+  <table class="blocked">
+    <thead><tr><th scope="col">Hálózat</th><th scope="col"><span class="hidden">Művelet</span></th></tr></thead>
+    <tbody>{{range .Blocked}}<tr><td>{{.}}</td><td class="num"><form method="post" action="/vezerles"><input type="hidden" name="jel" value="{{$.Page.Token}}"><input type="hidden" name="mit" value="felold"><input type="hidden" name="halozat" value="{{.}}"><button type="submit" class="light">Feloldás<span class="hidden">: {{.}}</span></button></form></td></tr>{{end}}</tbody>
+  </table>
+  {{else}}<p>Most egy hálózat sincs tiltva.</p>{{end}}
+  <form method="post" action="/vezerles" class="set">
+    <input type="hidden" name="jel" value="{{.Token}}">
+    <input type="hidden" name="mit" value="tilt">
+    <label class="field" for="halozat">Új tiltás</label>
+    <input type="text" id="halozat" name="halozat" required maxlength="50" autocomplete="off" spellcheck="false" placeholder="203.0.113.7 vagy 203.0.113.0/24" aria-describedby="halozat-help">
+    <p class="small" id="halozat-help">A tiltott hálózat hívásai válasz nélkül, hibával térnek vissza. A cím az Események oldalon látszik, ha egy hálózat elérte a napi korlátját. A Claude és a ChatGPT minden felhasználója közös tartományokból hív: ha olyat tiltasz, mindenkit kizársz, aki azt az asszisztenst használja.</p>
+    <button type="submit">Tiltás</button>
+  </form>
+</section>
+{{end}}
+{{end}}{{end}}

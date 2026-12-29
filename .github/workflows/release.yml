@@ -1,0 +1,85 @@
+name: Release
+
+# A tag such as v0.1.0 publishes a release. If the repository's variables name a
+# project on Google Cloud, the release then goes to the server there.
+# docs/operating.md tells how to set that up.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - name: The commit is on main
+        run: git merge-base --is-ancestor HEAD origin/main
+      - name: The tag is the server's version
+        run: test "$GITHUB_REF_NAME" = "v$(go run ./cmd/bp-tranzit-mcp -version)"
+      - name: Notes
+        run: scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=false
+          case "$GITHUB_REF_NAME" in v0.*) prerelease=true ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease="$prerelease" \
+            --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+
+  deploy:
+    needs: publish
+    if: vars.DEPLOY_PROJECT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # One at a time, and never stopped halfway.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # proves to Google Cloud which workflow this is
+    env:
+      PROJECT: ${{ vars.DEPLOY_PROJECT }}
+      REGION: ${{ vars.DEPLOY_REGION }}
+      SERVICE: bp-tranzit-mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: No newer version is out
+        run: test "$(git tag --list 'v*' --sort=-version:refname | head -n 1)" = "$GITHUB_REF_NAME"
+      - name: Build
+        run: |
+          image="$REGION-docker.pkg.dev/$PROJECT/server/$SERVICE"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          docker build -t "$image:$GITHUB_REF_NAME" .
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ secrets.DEPLOY_IDENTITY_PROVIDER }}
+          service_account: github-deploy@${{ vars.DEPLOY_PROJECT }}.iam.gserviceaccount.com
+      - name: Push
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker push --quiet "$IMAGE:$GITHUB_REF_NAME"
+          digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$GITHUB_REF_NAME" | grep "^$IMAGE@sha256:")
+          echo "DIGEST=$digest" >> "$GITHUB_ENV"
+      - name: Deploy
+        run: scripts/deploy.sh "$DIGEST" "${GITHUB_REF_NAME#v}"

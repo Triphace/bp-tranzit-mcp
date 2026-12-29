@@ -1,0 +1,117 @@
+{
+  "currentTime": 1798023600000,
+  "version": 4,
+  "status": "OK",
+  "code": 200,
+  "text": "OK",
+  "data": {
+    "limitExceeded": false,
+    "entry": {
+      "query": "",
+      "stopIds": [],
+      "routeIds": [],
+      "alertIds": [
+        "BKK_C1",
+        "BKK_C2",
+        "BKK_C3",
+        "BKK_C4"
+      ]
+    },
+    "references": {
+      "agencies": {},
+      "routes": {
+        "BKK_5100": {
+          "id": "BKK_5100",
+          "shortName": "M2",
+          "longName": null,
+          "type": "SUBWAY",
+          "agencyId": "BKK_BKK",
+          "color": "E41F18"
+        },
+        "BKK_4720": {
+          "id": "BKK_4720",
+          "shortName": "72",
+          "longName": null,
+          "type": "TROLLEYBUS",
+          "agencyId": "BKK_BKK",
+          "color": "E41F18"
+        },
+        "BKK_3040": {
+          "id": "BKK_3040",
+          "shortName": "4",
+          "longName": null,
+          "type": "TRAM",
+          "agencyId": "BKK_BKK",
+          "color": "FFD800"
+        }
+      },
+      "stops": {},
+      "trips": {},
+      "alerts": {
+        "BKK_C1": {
+          "id": "BKK_C1",
+          "start": 1798022000,
+          "routeIds": [
+            "BKK_4720"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "fénytrolibusz",
+            "translations": {
+              "hu": "fénytrolibusz",
+              "en": "trolleybus with lights"
+            }
+          },
+          "description": null
+        },
+        "BKK_C2": {
+          "id": "BKK_C2",
+          "start": 1798021000,
+          "routeIds": [
+            "BKK_5100"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Pillangó utca állomás akadálymentesen nem érhető el",
+            "translations": {
+              "hu": "Pillangó utca állomás akadálymentesen nem érhető el",
+              "en": "Pillangó utca has no step-free access"
+            }
+          },
+          "description": null
+        },
+        "BKK_C3": {
+          "id": "BKK_C3",
+          "start": 1798010000,
+          "routeIds": [
+            "BKK_3040"
+          ],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "terelés",
+            "translations": {
+              "hu": "terelés",
+              "en": "diversion"
+            }
+          },
+          "description": null
+        },
+        "BKK_C4": {
+          "id": "BKK_C4",
+          "start": 1798023000,
+          "routeIds": [],
+          "stopIds": [],
+          "header": {
+            "someTranslation": "Pálya állapota miatti késés",
+            "translations": {
+              "hu": "Pálya állapota miatti késés",
+              "en": "delay because of the track"
+            }
+          },
+          "description": null
+        }
+      }
+    },
+    "class": "entryWithReferences"
+  }
+}
