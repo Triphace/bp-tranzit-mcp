@@ -345,6 +345,30 @@ func TestControlOpensWithoutTheLog(t *testing.T) {
 	}
 }
 
+// The page that pauses the server must open while a long log is read.
+func TestControlDoesNotWaitForTheLog(t *testing.T) {
+	o := newOperator(t, "")
+	o.source.block, o.source.reading = make(chan struct{}), make(chan struct{})
+	reading := make(chan struct{})
+	go func() {
+		defer close(reading)
+		o.do("GET", "/", o.session)
+	}()
+	defer func() { <-reading }()
+	defer close(o.source.block)
+	<-o.source.reading
+	opened := make(chan int)
+	go func() { opened <- o.do("GET", "/vezerles", o.session).Code }()
+	select {
+	case code := <-opened:
+		if code != http.StatusOK {
+			t.Errorf("page = %d", code)
+		}
+	case <-time.After(5 * time.Second):
+		t.Error("the page waits for the log")
+	}
+}
+
 func TestControlTellsAPauseThatItCannotEnd(t *testing.T) {
 	o := newOperator(t, "")
 	const note = "Ezt innen nem lehet feloldani"

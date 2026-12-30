@@ -49,6 +49,7 @@ type Server struct {
 	// refusals counts what the limits refuse, for the log.
 	refusals *refusals
 	people   *people // who called from ChatGPT today, as a number
+	use      *use    // what each assistant used up today
 }
 
 // New returns a server with the tools and the card for trips.
@@ -58,6 +59,7 @@ func New(svc *transit.Service, o Options) *Server {
 		callers:  newCallers(o.Limits, o.Location, o.Now),
 		refusals: &refusals{log: o.Logger, now: o.Now},
 		people:   &people{log: o.Logger, loc: o.Location, now: o.Now},
+		use:      &use{log: o.Logger, loc: o.Location, now: o.Now},
 	}
 	s.mcp = s.newMCP(svc, "")
 	if o.ChatGPTCardDomain != "" {
@@ -133,6 +135,7 @@ func (s *Server) newMCP(svc *transit.Service, cardDomain string) *mcp.Server {
 func (s *Server) Close() {
 	s.refusals.flush()
 	s.people.flush()
+	s.use.flush()
 }
 
 // current returns the operator's settings.
@@ -191,16 +194,17 @@ func (s *Server) guard(next mcp.MethodHandler) mcp.MethodHandler {
 			}
 			return refusal(pausedText), nil
 		}
-		countedAs := "nobody" // the program was started by its only user
+		countedAs, from := "nobody", "" // the program was started by its only user
 		for _, caller := range callersOf(call) {
 			k := caller.kind
-			countedAs = k.String()
+			countedAs, from = k.String(), caller.from
 			switch s.callers.allowCall(caller) {
 			case callAllowedFirst:
 				s.people.add()
 			case callTooFast:
 				noteRefusal(ctx, "minute")
 				s.refusals.add(refusedMinute)
+				s.use.add(from, usedRefusal)
 				return refusal(tooFastText[k]), nil
 			case callOverDayFirst:
 				switch k {
@@ -215,9 +219,13 @@ func (s *Server) guard(next mcp.MethodHandler) mcp.MethodHandler {
 			case callOverDay:
 				noteRefusal(ctx, "day")
 				s.refusals.add(refusedDay)
+				s.use.add(from, usedRefusal)
 				return refusal(overDayText[k]), nil
 			}
 		}
+
+		s.use.add(from, usedCall)
+		ctx = context.WithValue(ctx, spenderKey{}, spender{s.use, from})
 
 		var why transit.Why
 		ctx = context.WithValue(ctx, whyKey{}, &why)

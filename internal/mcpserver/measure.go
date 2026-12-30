@@ -25,9 +25,7 @@ type measured struct {
 
 type measuredKey struct{}
 
-// CountAPIRequest adds a request to BKK to the MCP request that caused it. When
-// several wait for the same answer from BKK, it counts for the first.
-func CountAPIRequest(ctx context.Context) {
+func countMeasured(ctx context.Context) {
 	if m, ok := ctx.Value(measuredKey{}).(*measured); ok {
 		m.api.Add(1)
 	}

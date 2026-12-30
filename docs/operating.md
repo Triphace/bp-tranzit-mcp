@@ -73,6 +73,8 @@ gcloud run services update bp-tranzit-mcp --update-env-vars "^@^CHATGPT_NETWORKS
 
 `counted_as` in the log tells for what each call counted. If calls of the client `openai-mcp` count for an `address`, the list is old, or something only calls itself ChatGPT. The server goes on: those calls have the limits of an address. The networks of Claude are in the code, and [change only with notice](https://platform.claude.com/docs/en/api/ip-addresses).
 
+The log also has what each assistant used up (`use of the day`): calls, requests to BKK (`bkk_requests`) and what a limit refused (`refusals`). There is at most one such line in 10 minutes, one more when the day is over and one when the server stops. Each has the counts since the line before, so the lines of a day add up. They have no number for a person. `other` is everyone who calls from no known assistant. The [admin pages](admin.md) show them next to the limits.
+
 With the list, the log also has the number of people who called from ChatGPT on a day (`people of the day`). If you tell people what you use their data for, tell them that the anonymous id is counted too, not only limited.
 
 ## The platform's log of requests

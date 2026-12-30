@@ -48,12 +48,25 @@ type source struct {
 	err   error
 	reads int
 	since time.Time
+	// A read tells that it has begun, and waits until block is closed.
+	reading, block chan struct{}
 }
 
 func (s *source) Read(_ context.Context, since time.Time) (*Snapshot, error) {
 	s.reads++
 	s.since = since
+	if s.block != nil {
+		close(s.reading)
+		<-s.block
+	}
 	return s.snap, s.err
+}
+
+func (s *source) Started(context.Context, time.Time) (*Line, error) {
+	if s.err != nil {
+		return nil, s.err
+	}
+	return s.snap.Started, nil
 }
 
 type fixture struct {
@@ -119,7 +132,7 @@ func (s *fixture) signIn() *httptest.ResponseRecorder {
 
 func TestPagesNeedASession(t *testing.T) {
 	s := newFixture(t, nil)
-	for _, path := range []string{"/", "/forgalom", "/esemenyek", "/vezerles", "/forgalom?napok=30"} {
+	for _, path := range []string{"/", "/keretek", "/forgalom", "/esemenyek", "/vezerles", "/forgalom?napok=30"} {
 		if w := s.do("GET", path); w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/login" || w.Body.Len() > 100 {
 			t.Errorf("%s = %d to %q, %d bytes", path, w.Code, w.Header().Get("Location"), w.Body.Len())
 		}
@@ -410,7 +423,7 @@ func TestEveryAnswerHasTheProtections(t *testing.T) {
 		t.Errorf("stylesheet = %d %q", w.Code, w.Header().Get("Content-Type"))
 	}
 	// The pages keep to the policy: no scripts, and no styles of their own.
-	for _, path := range []string{"/", "/forgalom", "/esemenyek", "/login"} {
+	for _, path := range []string{"/", "/keretek", "/forgalom", "/esemenyek", "/login"} {
 		body := s.do("GET", path, session).Body.String()
 		for _, banned := range []string{"<script", "<style", " style=", "onclick", "javascript:"} {
 			if strings.Contains(strings.ToLower(body), banned) {

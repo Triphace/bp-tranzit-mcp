@@ -1,0 +1,42 @@
+{{define "content"}}{{with .Page}}
+<h1>{{.Headline}}</h1>
+{{if .NoLimits}}<p class="note">Az asszisztensek keretét a szerver futó változata még nem írja a naplóba, ezért itt csak a hívások látszanak.</p>{{end}}
+<section aria-labelledby="h-day">
+  <h2 id="h-day">{{if .Today}}Ma eddig{{else}}{{.Day}}{{end}}</h2>
+  <table class="use">
+    <thead><tr><th scope="col">Asszisztens</th><th scope="col">Hívás</th><th scope="col" class="num">BKK-kérés</th><th scope="col" class="num">Elutasítva</th></tr></thead>
+    <tbody>{{range .Rows}}<tr>
+      <th scope="row">{{.Label}}</th>
+      <td><b>{{.Calls.N}}</b>{{with .Calls.Limit}} <span class="small">/ {{.}}</span>{{end}}{{with .Note}} <span class="small">{{.}}</span>{{end}}{{if .Calls.Limit}}{{template "part" .Calls}}{{end}}</td>
+      <td class="num">{{.Requests}}</td>
+      <td class="num">{{.Refusals}}</td>
+    </tr>{{end}}</tbody>
+    <tfoot><tr>
+      <th scope="row">Összesen</th>
+      <td><b>{{.Calls}}</b></td>
+      <td class="num"><b>{{.Requests.N}}</b>{{with .Requests.Limit}} <span class="small">/ {{.}}</span>{{end}}{{if .Requests.Limit}}{{template "part" .Requests}}{{end}}</td>
+      <td class="num">{{.Refusals}}</td>
+    </tr></tfoot>
+  </table>
+  {{if .Untold}}<p class="small">{{if .Today}}A BKK-kérések és az elutasítások bontása még nem érkezett meg.{{else}}Erről a napról nincs bontás a BKK-kérésekről és az elutasításokról.{{end}}</p>{{end}}
+  <p class="small">A hívás azonnal megjelenik, a BKK-kérések és az elutasítások bontása 10–15 percet késhet. A szerver a kereteket újrainduláskor elölről számolja, ezért a keretből valójában több is maradhat, mint amennyi itt látszik. A ChatGPT-nek nincs közös kerete, ott mindenkinek saját van.</p>
+</section>
+<section aria-labelledby="h-days">
+  <h2 id="h-days">Napról napra</h2>
+  <div class="wide" role="region" aria-labelledby="h-days" tabindex="0">
+  <table class="days">
+    <thead><tr><th scope="col">Nap</th>{{range .Names}}<th scope="col" class="num">{{.}}</th>{{end}}<th scope="col" class="num">BKK-kérés</th><th scope="col" class="num">Elutasítva</th></tr></thead>
+    <tbody>{{range .Days}}<tr{{if .Current}} class="current"{{end}}>
+      <th scope="row"><a href="{{.Query}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a></th>
+      {{range .Calls}}<td class="num">{{template "cell" .}}</td>{{end}}
+      <td class="num">{{template "cell" .Requests}}</td>
+      <td class="num">{{.Refusals}}</td>
+    </tr>{{end}}</tbody>
+  </table>
+  </div>
+  <p class="small">Az asszisztenseknél a hívások száma áll. Kiemelve, ahol a keret legalább {{.Threshold}}%-a elfogyott. A korábbi napokat is a mostani kerethez mérjük.</p>
+</section>
+<p class="small">{{$.Refreshed}}-kor frissítve. A napló legfeljebb 30 napra nyúlik vissza.</p>
+{{end}}{{end}}
+{{define "part"}}<svg class="meter{{if .Low}} low{{end}}" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="A keret {{.Percent}}-a fogyott el"><rect class="track" width="100" height="4"/><rect width="{{.Width}}" height="4"/></svg>{{end}}
+{{define "cell"}}{{if .Low}}<span class="kind">{{.N}} · {{.Percent}}</span>{{else}}{{.N}}{{end}}{{end}}
