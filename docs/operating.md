@@ -130,9 +130,9 @@ To set it up, once:
 - Create a service account `github-deploy` with these roles and no others: `roles/run.developer` on the service, `roles/artifactregistry.writer` on the repository `server`, and `roles/iam.serviceAccountUser` on the account that the server runs as. It can then read the settings of the service, so also `MCP_PATH`, but not the API key if that is in Secret Manager.
 - Create a workload identity pool with an OIDC provider for `https://token.actions.githubusercontent.com`. Map `google.subject` to `assertion.sub` and `attribute.repository_id` to `assertion.repository_id`, and set a condition on the numeric ids of the repository and its owner, `assertion.event_name == 'push'`, `assertion.ref_type == 'tag'`, and a `workflow_ref` that starts with `OWNER/REPOSITORY/.github/workflows/release.yml@refs/tags/v`. Names can be taken over by others, ids can't.
 - Let the pool's identities with that `repository_id` act as `github-deploy`, with `roles/iam.workloadIdentityUser`.
-- Set the repository's variables `DEPLOY_PROJECT` and `DEPLOY_REGION`, and the secret `DEPLOY_IDENTITY_PROVIDER` with the full name of the provider. It isn't a key, but it holds the project's number, which can be part of the server's address.
+- Set the repository's variable `DEPLOY_REGION`, and two secrets: `DEPLOY_PROJECT` with the project's id, and `DEPLOY_IDENTITY_PROVIDER` with the full name of the provider. Neither is a key. As secrets they stay out of the workflow's log, which anyone can read in a public repository, and the provider's name holds the project's number, which can be part of the server's address.
 
-To turn it off, delete `DEPLOY_PROJECT`. Anyone who can push a version tag to the repository can deploy, so give nobody else write access, and protect the tags when the repository's plan allows it.
+To turn it off, delete `DEPLOY_REGION`. Anyone who can push a version tag to the repository can deploy, so give nobody else write access, and protect the tags when the repository's plan allows it.
 
 ## When something goes wrong
 
