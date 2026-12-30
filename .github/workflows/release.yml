@@ -1,7 +1,7 @@
 name: Release
 
 # A tag such as v0.1.0 publishes a release. If the repository's variables name a
-# project on Google Cloud, the release then goes to the server there.
+# region of Google Cloud, the release then goes to the server there.
 # docs/operating.md tells how to set that up.
 on:
   push:
@@ -45,7 +45,8 @@ jobs:
 
   deploy:
     needs: publish
-    if: vars.DEPLOY_PROJECT != ''
+    # A condition can't read a secret, so the region turns this on.
+    if: vars.DEPLOY_REGION != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # One at a time, and never stopped halfway.
@@ -56,7 +57,7 @@ jobs:
       contents: read
       id-token: write # proves to Google Cloud which workflow this is
     env:
-      PROJECT: ${{ vars.DEPLOY_PROJECT }}
+      PROJECT: ${{ secrets.DEPLOY_PROJECT }} # a secret, so that logs don't show it
       REGION: ${{ vars.DEPLOY_REGION }}
       SERVICE: bp-tranzit-mcp
     steps:
@@ -74,7 +75,7 @@ jobs:
       - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ secrets.DEPLOY_IDENTITY_PROVIDER }}
-          service_account: github-deploy@${{ vars.DEPLOY_PROJECT }}.iam.gserviceaccount.com
+          service_account: github-deploy@${{ secrets.DEPLOY_PROJECT }}.iam.gserviceaccount.com
       - name: Push
         run: |
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
