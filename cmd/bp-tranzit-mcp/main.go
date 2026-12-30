@@ -91,22 +91,23 @@ func run(log *slog.Logger, stdio bool) error {
 	// The marks must stay the same when the program restarts, so their key comes
 	// from the one secret that it always has.
 	measureKey := sha256.Sum256([]byte("measurement\n" + cfg.APIKey))
+	limits := mcpserver.Limits{
+		RequestsPerMinute: cfg.RequestsPerMinute,
+		CallsPerMinute:    cfg.CallsPerMinute,
+		CallsPerDay:       cfg.CallsPerDay,
+		SharedPerMinute:   cfg.SharedPerMinute,
+		SharedPerDay:      cfg.SharedPerDay,
+		GrokPerMinute:     cfg.GrokPerMinute,
+		GrokPerDay:        cfg.GrokPerDay,
+		MusePerMinute:     cfg.MusePerMinute,
+		MusePerDay:        cfg.MusePerDay,
+		GeminiPerMinute:   cfg.GeminiPerMinute,
+		GeminiPerDay:      cfg.GeminiPerDay,
+	}
 	server := mcpserver.New(transit.New(api, loc, time.Now), mcpserver.Options{
-		Version: version,
-		Paused:  cfg.Paused,
-		Limits: mcpserver.Limits{
-			RequestsPerMinute: cfg.RequestsPerMinute,
-			CallsPerMinute:    cfg.CallsPerMinute,
-			CallsPerDay:       cfg.CallsPerDay,
-			SharedPerMinute:   cfg.SharedPerMinute,
-			SharedPerDay:      cfg.SharedPerDay,
-			GrokPerMinute:     cfg.GrokPerMinute,
-			GrokPerDay:        cfg.GrokPerDay,
-			MusePerMinute:     cfg.MusePerMinute,
-			MusePerDay:        cfg.MusePerDay,
-			GeminiPerMinute:   cfg.GeminiPerMinute,
-			GeminiPerDay:      cfg.GeminiPerDay,
-		},
+		Version:           version,
+		Paused:            cfg.Paused,
+		Limits:            limits,
 		ChatGPTCardDomain: cfg.ChatGPTCardDomain,
 		Location:          loc,
 		Now:               time.Now,
@@ -142,7 +143,7 @@ func run(log *slog.Logger, stdio bool) error {
 	}
 	failed := make(chan error, 1)
 	go func() { failed <- web.ListenAndServe() }()
-	log.Info("started", "version", version, "port", cfg.Port, "paused", cfg.Paused, "daily_limit", cfg.DailyLimit, "chatgpt_path", cfg.ChatGPTPath != "", "chatgpt_networks", len(cfg.ChatGPT), "count_in_firestore", cfg.Collection != "", "measure_until", cfg.MeasureUntil)
+	log.Info("started", "version", version, "port", cfg.Port, "paused", cfg.Paused, "daily_limit", cfg.DailyLimit, "calls_per_day", limits.Daily(), "chatgpt_path", cfg.ChatGPTPath != "", "chatgpt_networks", len(cfg.ChatGPT), "count_in_firestore", cfg.Collection != "", "measure_until", cfg.MeasureUntil)
 
 	select {
 	case err := <-failed:

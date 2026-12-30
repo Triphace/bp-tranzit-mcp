@@ -3,11 +3,12 @@
 `/admin` in the image starts the admin pages, a web service of their own. They show the person who runs the server what the server did:
 
 - **Overview:** how much of the day's limit for requests to BKK is used, today's calls, and the last 14 days.
+- **Limits:** for today or another day, how many calls each assistant made and how much of its daily limit that is, how many requests to BKK it caused, and how often a limit refused it. Below that, the same day by day.
 - **Traffic:** which tools are called and which clients call, over 7, 14 or 30 days, how many people called from ChatGPT each day, why calls got no answer, and why answers had no result.
 - **Events:** the warnings and errors of the last 30 days.
 - **Control:** a notice for the people who use the server, a pause, a lower daily limit and blocked networks. See [Control](#control).
 
-The first three read the log that the server writes on Cloud Run, and nothing else. The pages don't know the BKK key, and show nothing about what was asked, because the server doesn't log that. A network address appears only if it went over its daily limit. The server runs the same without the pages.
+All but the last read the log that the server writes on Cloud Run, and nothing else. The pages don't know the BKK key, and show nothing about what was asked, because the server doesn't log that. A network address appears only if it went over its daily limit. The server runs the same without the pages.
 
 ## Control
 
@@ -94,7 +95,10 @@ Then try what must not work: open a page in a private window (it must lead to th
 ## Limits
 
 - The numbers come from the log, so they go back as far as Cloud Logging keeps it: 30 days by default.
-- The log is read at most once a minute, and at most 30,000 calls at a time. With more, the pages say that older days are incomplete.
+- The log is read at most once a minute, and at most 6,000 calls for each 5 days. With more, or if Cloud Logging takes longer than 40 seconds, the pages show what was read and say that earlier days can be incomplete. The control page doesn't wait for that.
+- The calls of an assistant are in the log at once. Its requests to BKK and its refusals come as sums, about 10 to 15 minutes later, and only from servers that write `use of the day`. For days before that, the limits page has only the calls.
+- The server counts the calls of an assistant in memory, so it begins again after a restart. The limits page adds up the whole day, and can show more than the server has counted. It compares earlier days with today's limits.
+- ChatGPT has no limit for all of its users together: each has their own.
 - The overview shows the state and the limit that are stored, not what the server has read. The two differ for half a minute after a change, and for as long as the server can't read the settings.
 - The number of people is for ChatGPT only, because the other assistants don't tell their users apart. The server writes it when the day is over or when it stops, and begins again after a restart. A day with several numbers is shown as a range: at least the largest, at most the sum. Today's number is missing or too low until the day is over.
 - Requests to BKK by day are the highest count that a call of that day logged. Calls that the limits for a network address refused aren't in the log one by one, so only the events tell them, as a count for each day.

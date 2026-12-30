@@ -7,7 +7,10 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -18,8 +21,11 @@ const token = "secret-token-0000"
 type google struct {
 	t       *testing.T
 	tokens  int // tokens given out
+	mu      sync.Mutex
 	asked   []listRequest
-	calls   int    // lines with "tool call" that the log holds
+	calls   int    // lines with "tool call" of the last days that the log holds
+	older   int    // and of the days before
+	fails   string // requests whose filter or page token holds this are refused
 	failure string // what Cloud Logging answers instead
 	status  int    // with this status
 }
@@ -53,7 +59,13 @@ func (g *google) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			g.t.Error(err)
 		}
+		g.mu.Lock()
 		g.asked = append(g.asked, req)
+		g.mu.Unlock()
+		if g.fails != "" && strings.Contains(req.Filter+req.PageToken, g.fails) {
+			http.Error(w, `{"error":{"status":"RESOURCE_EXHAUSTED"}}`, http.StatusTooManyRequests)
+			return
+		}
 		if g.failure != "" {
 			http.Error(w, g.failure, g.status)
 			return
@@ -73,18 +85,24 @@ func (g *google) page(req listRequest) string {
 	}
 	switch {
 	case strings.Contains(req.Filter, `jsonPayload.msg="tool call"`):
-		from := 0
+		from, calls := 0, g.calls
+		if strings.Contains(req.Filter, "timestamp<") {
+			calls = 0
+			if strings.Contains(req.Filter, olderPart) {
+				calls = g.older
+			}
+		}
 		if req.PageToken != "" {
 			if _, err := fmt.Sscanf(req.PageToken, "from-%d", &from); err != nil {
 				g.t.Errorf("pageToken = %q", req.PageToken)
 			}
 		}
 		var entries []string
-		for i := from; i < min(from+req.PageSize, g.calls); i++ {
-			entries = append(entries, entry(59-i%60, fmt.Sprintf(`{"level":"INFO","msg":"tool call","tool":"departures","client":"Claude-User","outcome":"ok","ms":412,"api_requests_today":%d}`, g.calls-i)))
+		for i := from; i < min(from+req.PageSize, calls); i++ {
+			entries = append(entries, entry(59-i%60, fmt.Sprintf(`{"level":"INFO","msg":"tool call","tool":"departures","client":"Claude-User","outcome":"ok","ms":412,"api_requests_today":%d}`, calls-i)))
 		}
 		next := ""
-		if from+req.PageSize < g.calls {
+		if from+req.PageSize < calls {
 			next = fmt.Sprintf(`,"nextPageToken":"from-%d"`, from+req.PageSize)
 		}
 		return `{"entries":[` + strings.Join(entries, ",") + `]` + next + `}`
@@ -95,12 +113,17 @@ func (g *google) page(req listRequest) string {
 			entry(10, `{"level":"ERROR","msg":"internal error","tool":"plan_trip","error":"no route"}`) + `]}`
 	case strings.Contains(req.Filter, `jsonPayload.msg="people of the day"`):
 		return `{"entries":[` + entry(5, `{"level":"INFO","msg":"people of the day","assistant":"ChatGPT","day":"2026-12-23","people":12}`) + `]}`
+	case strings.Contains(req.Filter, `jsonPayload.msg="use of the day"`):
+		return `{"entries":[` + entry(4, `{"level":"INFO","msg":"use of the day","day":"2026-12-24","calls":{"Claude":3},"bkk_requests":{"Claude":4,"other":1},"refusals":{}}`) + `]}`
 	case strings.Contains(req.Filter, `jsonPayload.msg="started"`):
-		return `{"entries":[` + entry(0, `{"level":"INFO","msg":"started","version":"0.4.0","port":8080,"paused":false,"daily_limit":500,"count_in_firestore":true,"measure_until":"2027-01-10"}`) + `],"nextPageToken":"more"}`
+		return `{"entries":[` + entry(0, `{"level":"INFO","msg":"started","version":"0.4.0","port":8080,"paused":false,"daily_limit":500,"calls_per_day":{"Claude":3000,"each":100},"count_in_firestore":true,"measure_until":"2027-01-10"}`) + `],"nextPageToken":"more"}`
 	}
 	g.t.Errorf("unexpected filter: %q", req.Filter)
 	return `{}`
 }
+
+// olderPart is in the filter of the part of the calls before the last days.
+const olderPart = `timestamp<"2026-12-19T23:00:00Z"`
 
 func newGoogle(t *testing.T, view string) (*google, *Logs) {
 	g := &google{t: t, calls: 3}
@@ -130,18 +153,25 @@ func TestLogsReadsTheLinesOfTheServer(t *testing.T) {
 	if p := snap.People; len(p) != 1 || p[0].Day != "2026-12-23" || p[0].People != 12 {
 		t.Errorf("people = %+v", p)
 	}
+	if u := snap.Use; len(u) != 1 || u[0].Day != "2026-12-24" || u[0].Calls["Claude"] != 3 || u[0].BKKRequests["other"] != 1 {
+		t.Errorf("use = %+v", u)
+	}
 	// The line with a field of an unexpected shape is left out.
 	if e := snap.Events; e[0].Network != "203.0.113.7" || e[0].Level != "WARN" || e[1].Msg != "internal error" {
 		t.Errorf("events = %+v", e)
 	}
-	if s := snap.Started; s.Version != "0.4.0" || s.DailyLimit != 500 || s.Paused {
+	if s := snap.Started; s.Version != "0.4.0" || s.DailyLimit != 500 || s.Paused || s.CallsPerDay["Claude"] != 3000 {
 		t.Errorf("started = %+v", s)
 	}
 
-	if len(g.asked) != 4 {
+	if len(g.asked) != callParts+4 {
 		t.Fatalf("%d requests", len(g.asked))
 	}
+	starts := 0
 	for _, req := range g.asked {
+		if req.PageSize == 1 {
+			starts++
+		}
 		if len(req.ResourceNames) != 1 || req.ResourceNames[0] != "projects/my-project" || req.OrderBy != "timestamp desc" {
 			t.Errorf("request = %+v", req)
 		}
@@ -156,8 +186,8 @@ func TestLogsReadsTheLinesOfTheServer(t *testing.T) {
 			}
 		}
 	}
-	if g.asked[3].PageSize != 1 {
-		t.Errorf("%d starts were asked for", g.asked[3].PageSize)
+	if starts != 1 {
+		t.Errorf("%d requests for one line, the last start", starts)
 	}
 }
 
@@ -175,19 +205,90 @@ func TestLogsReadsThroughAView(t *testing.T) {
 
 func TestLogsFollowsPagesUpToALimit(t *testing.T) {
 	g, logs := newGoogle(t, "")
-	g.calls = 2*pageSize + 5
+	g.calls, g.older = 2*pageSize+5, pageSize+1
 	snap, err := logs.Read(context.Background(), since30)
-	if err != nil || len(snap.Calls) != g.calls || !snap.Complete {
-		t.Fatalf("%d calls, complete %t, %v", len(snap.Calls), snap.Complete, err)
+	if err != nil || len(snap.Calls) != g.calls+g.older || !snap.Complete {
+		t.Fatalf("snapshot = %+v, %v", snap, err)
 	}
-	if snap.Calls[0].Used != float64(g.calls) || snap.Calls[g.calls-1].Used != 1 {
-		t.Error("the lines aren't in the order of the pages")
+	if snap.Calls[0].Used != float64(g.calls) || snap.Calls[g.calls-1].Used != 1 || snap.Calls[g.calls].Used != float64(g.older) {
+		t.Error("the lines aren't in the order of the parts and pages")
 	}
 
-	g.calls = callPages*pageSize + 1
+	g.calls, g.older = callPages*pageSize+1, 0
 	snap, err = logs.Read(context.Background(), since30)
 	if err != nil || len(snap.Calls) != callPages*pageSize || snap.Complete {
 		t.Fatalf("%d calls, complete %t, %v", len(snap.Calls), snap.Complete, err)
+	}
+	// Cloud Logging allows a project 60 requests in a minute.
+	if most := callParts*callPages + eventPages + usePages + peoplePages + 1; most > 50 {
+		t.Errorf("one read can take %d requests", most)
+	}
+}
+
+// The parts of the calls must neither leave out a time nor have one twice.
+func TestLogsReadsTheCallsOfEveryDayOnce(t *testing.T) {
+	g, logs := newGoogle(t, "")
+	if _, err := logs.Read(context.Background(), since30); err != nil {
+		t.Fatal(err)
+	}
+	bound := regexp.MustCompile(`timestamp(>=|<)"([^"]+)"`)
+	const open = "no end"
+	var parts [][2]string
+	for _, req := range g.asked {
+		if !strings.Contains(req.Filter, `"tool call"`) {
+			continue
+		}
+		part := [2]string{"", open}
+		for _, m := range bound.FindAllStringSubmatch(req.Filter, -1) {
+			if m[1] == "<" {
+				part[1] = m[2]
+			} else {
+				part[0] = max(part[0], m[2])
+			}
+		}
+		parts = append(parts, part)
+	}
+	slices.SortFunc(parts, func(a, b [2]string) int { return strings.Compare(a[0], b[0]) })
+	if len(parts) != callParts || parts[0][0] != "2026-11-24T23:00:00Z" || parts[len(parts)-1][1] != open {
+		t.Fatalf("parts = %v", parts)
+	}
+	for i := range parts[1:] {
+		if parts[i][1] != parts[i+1][0] || parts[i][0] >= parts[i][1] {
+			t.Errorf("part %d ends at %s, the next begins at %s", i, parts[i][1], parts[i+1][0])
+		}
+	}
+}
+
+func TestLogsKeepsWhatItCouldRead(t *testing.T) {
+	g, logs := newGoogle(t, "")
+	g.calls, g.older = 2*pageSize, 5
+	for fails, want := range map[string]int{
+		fmt.Sprintf("from-%d", pageSize): pageSize + 5, // the second page of the last days
+		olderPart:                        2 * pageSize, // the days before
+	} {
+		g.fails = fails
+		snap, err := logs.Read(context.Background(), since30)
+		if err != nil || snap.Complete || len(snap.Calls) != want {
+			t.Errorf("without %s: %v", fails, err)
+		}
+	}
+	for _, fails := range []string{`"WARN"`, `"started"`, `"people of the day"`, `"use of the day"`} {
+		g.fails = fails
+		if _, err := logs.Read(context.Background(), since30); err == nil || !strings.Contains(err.Error(), "RESOURCE_EXHAUSTED") {
+			t.Errorf("without %s: error %v", fails, err)
+		}
+	}
+}
+
+func TestLogsFindsTheLastStart(t *testing.T) {
+	g, logs := newGoogle(t, "")
+	started, err := logs.Started(context.Background(), since30)
+	if err != nil || started == nil || started.DailyLimit != 500 || len(g.asked) != 1 || g.asked[0].PageSize != 1 {
+		t.Errorf("started = %+v, %v after %d requests", started, err, len(g.asked))
+	}
+	g.fails = `"started"`
+	if started, err := logs.Started(context.Background(), since30); started != nil || err == nil {
+		t.Errorf("a failure gives %+v, %v", started, err)
 	}
 }
 

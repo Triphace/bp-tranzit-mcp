@@ -83,8 +83,10 @@ func (s *Server) serve(server *mcp.Server, o *HTTPOptions) http.HandlerFunc {
 		}
 		s.refusals.report()
 		s.people.report()
+		s.use.report()
 		if !s.callers.allowRequest(sender) {
 			s.refusals.add(refusedRequest)
+			s.use.add(sender.from, usedRefusal)
 			w.Header().Set("Retry-After", "60")
 			http.Error(w, "too many requests", http.StatusTooManyRequests)
 			return

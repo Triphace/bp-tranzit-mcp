@@ -108,13 +108,11 @@ const chartDays = 14
 func makeOverview(snap *Snapshot, now time.Time, set settings.Settings) overview {
 	loc := now.Location()
 	today := now.Format(dayKey)
-	used := map[string]int{} // requests to BKK by day: the highest count that a call of the day logged
+	used := usedByDay(snap, loc)
 	var ok, all, empty int
 	var ms []float64
 	for _, c := range snap.Calls {
-		d := c.Time.In(loc).Format(dayKey)
-		used[d] = max(used[d], int(c.Used))
-		if d != today {
+		if c.Time.In(loc).Format(dayKey) != today {
 			continue
 		}
 		all++

@@ -45,6 +45,7 @@ type SignIn interface {
 // Source is the log of the transit server.
 type Source interface {
 	Read(ctx context.Context, since time.Time) (*Snapshot, error)
+	Started(ctx context.Context, since time.Time) (*Line, error)
 }
 
 // Options configures the pages.
@@ -96,7 +97,7 @@ func New(o Options) (http.Handler, error) {
 		return nil, errors.New("the address of the pages must look like https://admin.example.com, without a path")
 	}
 	s := &server{o: o, host: u.Host, pages: map[string]*template.Template{}, strays: rate.Sometimes{Interval: time.Minute}}
-	for _, name := range []string{"login", "overview", "traffic", "events", "control", "failure"} {
+	for _, name := range []string{"login", "overview", "limits", "traffic", "events", "control", "failure"} {
 		s.pages[name], err = template.ParseFS(files, "templates/layout.html", "templates/"+name+".html")
 		if err != nil {
 			return nil, err
@@ -114,6 +115,7 @@ func New(o Options) (http.Handler, error) {
 	mux.HandleFunc("GET /login/callback", s.callback)
 	mux.HandleFunc("POST /logout", s.logout)
 	mux.HandleFunc("GET /{$}", s.signedIn(s.overview))
+	mux.HandleFunc("GET /keretek", s.signedIn(s.limits))
 	mux.HandleFunc("GET /forgalom", s.signedIn(s.traffic))
 	mux.HandleFunc("GET /esemenyek", s.signedIn(s.events))
 	mux.HandleFunc("GET /vezerles", s.signedIn(s.control))
@@ -331,6 +333,15 @@ func (s *server) overview(w http.ResponseWriter, r *http.Request) {
 		s.o.Logger.Error("the settings can't be read", "error", err.Error())
 	}
 	s.page(w, r, "overview", "Áttekintés", func(snap *Snapshot, now time.Time) any { return makeOverview(snap, now, set) })
+}
+
+func (s *server) limits(w http.ResponseWriter, r *http.Request) {
+	set, _, err := s.stored(r.Context())
+	if err != nil {
+		s.o.Logger.Error("the settings can't be read", "error", err.Error())
+	}
+	day := r.URL.Query().Get("nap")
+	s.page(w, r, "limits", "Keretek", func(snap *Snapshot, now time.Time) any { return makeLimits(snap, now, set, day) })
 }
 
 func (s *server) traffic(w http.ResponseWriter, r *http.Request) {

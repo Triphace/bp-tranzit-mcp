@@ -28,7 +28,7 @@ const (
 	storeTimeout = 10 * time.Second
 	maxForm      = 16 << 10
 	// How long the page that changes the settings waits for the log. It only
-	// takes the server's own limit from there, and must open without it too.
+	// looks up there how the server was started, and must open without it too.
 	logWait = 5 * time.Second
 )
 
@@ -107,12 +107,13 @@ func (s *server) control(w http.ResponseWriter, r *http.Request) {
 		if !written.IsZero() {
 			v.Written = when(written.In(s.o.Location), s.now())
 		}
-		// The log tells how the server was started. The page works without it.
+		// The page doesn't wait for a read of the whole log, because it is the one
+		// that pauses the server.
 		ctx, cancel := context.WithTimeout(r.Context(), logWait)
-		if snap, _, err := s.snapshot(ctx); err == nil && snap.Started != nil {
-			v.Fixed = snap.Started.Paused
-			if snap.Started.DailyLimit > 0 {
-				v.Started = count(int(snap.Started.DailyLimit))
+		if started, err := s.o.Log.Started(ctx, since(s.now(), logDays)); err == nil && started != nil {
+			v.Fixed = started.Paused
+			if started.DailyLimit > 0 {
+				v.Started = count(int(started.DailyLimit))
 			}
 		}
 		cancel()

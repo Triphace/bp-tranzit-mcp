@@ -77,6 +77,17 @@ details table { max-width: 320px; }
 .kind { display: inline-block; padding: 1px 10px; border-radius: 12px; background: var(--warn-bg); color: var(--warn); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .kind.error { background: var(--ink); color: #fff; }
 
+.use td .meter { height: 8px; margin: 6px 0 2px; max-width: 280px; }
+.use .num .meter { max-width: 140px; margin-left: auto; }
+.use td .small { display: inline-block; white-space: nowrap; }
+.use tfoot th { font-weight: 600; }
+.use tfoot th, .use tfoot td { border-bottom: 0; }
+.wide { overflow-x: auto; }
+.wide:focus-visible { outline: 3px solid #6f93dc; outline-offset: 2px; }
+.days th, .days td { white-space: nowrap; }
+.days th:not(:last-child), .days td:not(:last-child) { padding-right: 20px; }
+.days .current th, .days .current td { background: #f1f3f6; }
+
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
 .head h1 { margin: 0; }
 .pick { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; }
@@ -96,6 +107,8 @@ details table { max-width: 320px; }
   h1 { font-size: 26px; }
   .today, .two { grid-template-columns: minmax(0, 1fr); }
   .big b { font-size: 52px; }
+  .use th, .use td { padding-right: 8px; }
+  .use th:last-child, .use td:last-child { padding-right: 0; }
   .events thead { display: none; }
   .events td { display: block; padding: 2px 0; border: 0; }
   .events tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }

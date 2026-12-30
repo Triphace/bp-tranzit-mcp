@@ -14,6 +14,7 @@
   <div class="brand">BP Tranzit admin</div>
   <nav aria-label="Oldalak">
     <a href="/"{{if eq .Current "overview"}} aria-current="page"{{end}}>Áttekintés</a>
+    <a href="/keretek"{{if eq .Current "limits"}} aria-current="page"{{end}}>Keretek</a>
     <a href="/forgalom"{{if eq .Current "traffic"}} aria-current="page"{{end}}>Forgalom</a>
     <a href="/esemenyek"{{if eq .Current "events"}} aria-current="page"{{end}}>Események</a>
     <a href="/vezerles"{{if eq .Current "control"}} aria-current="page"{{end}}>Vezérlés</a>
@@ -25,7 +26,7 @@
 </header>
 {{end}}
 <main{{if not .Current}} class="alone"{{end}}>
-{{if .Partial}}<p class="note warn">A naplóban több sor volt, mint amennyit az oldal egyszerre beolvas. A régebbi napok számai ezért hiányosak lehetnek.</p>{{end}}
+{{if .Partial}}<p class="note warn">A naplóban több sor volt, mint amennyit az oldal egyszerre vagy időben be tudott olvasni. A korábbi napok számai ezért hiányosak lehetnek.</p>{{end}}
 {{template "content" .}}
 </main>
 </body>
