@@ -107,6 +107,8 @@ details table { max-width: 320px; }
   h1 { font-size: 26px; }
   .today, .two { grid-template-columns: minmax(0, 1fr); }
   .big b { font-size: 52px; }
+  .use th, .use td { padding-right: 8px; }
+  .use th:last-child, .use td:last-child { padding-right: 0; }
   .events thead { display: none; }
   .events td { display: block; padding: 2px 0; border: 0; }
   .events tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
