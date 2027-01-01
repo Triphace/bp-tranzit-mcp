@@ -44,7 +44,7 @@ type Options struct {
 type Server struct {
 	options Options
 	mcp     *mcp.Server
-	chatGPT *mcp.Server // the same but for the card's domain; nil without one
+	chatGPT *mcp.Server // the same but for the card's domain and locationNote; nil without a domain
 	callers *callers
 	// refusals counts what the limits refuse, for the log.
 	refusals *refusals
@@ -119,12 +119,16 @@ func (s *Server) newMCP(svc *transit.Service, cardDomain string) *mcp.Server {
 	log := s.options.Logger
 	capabilities := &mcp.ServerCapabilities{Tools: &mcp.ToolCapabilities{}, Resources: &mcp.ResourceCapabilities{}}
 	capabilities.AddExtension(uiExtension, nil)
+	guide, aboutPositions := instructions, ""
+	if cardDomain != "" { // for ChatGPT
+		guide, aboutPositions = instructionsStart+locationNote+"\n"+instructionsRest, " "+locationNote
+	}
 	server := mcp.NewServer(
 		implementation(s.options.Version),
-		&mcp.ServerOptions{Instructions: instructions, Capabilities: capabilities},
+		&mcp.ServerOptions{Instructions: guide, Capabilities: capabilities},
 	)
-	addTools(server, svc, func(tool string, err error) error { return answerError(log, tool, err) })
-	addTripCard(server, svc, cardDomain, func(err error) error { return answerError(log, tripCardTool, err) })
+	addTools(server, svc, aboutPositions, func(tool string, err error) error { return answerError(log, tool, err) })
+	addTripCard(server, svc, cardDomain, aboutPositions, func(err error) error { return answerError(log, tripCardTool, err) })
 	server.AddReceivingMiddleware(introduce(s.options.Version))
 	server.AddReceivingMiddleware(s.guard)
 	server.AddReceivingMiddleware(s.measure) // around the guard

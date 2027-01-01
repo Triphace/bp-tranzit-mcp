@@ -91,7 +91,7 @@ On Cloud Run, [admin pages](docs/admin.md) can show what the server did, pause i
 | `SHARED_CALLS_PER_MINUTE` | `60` | The same for a minute. |
 | `GROK_CALLS_PER_DAY`, `MUSE_CALLS_PER_DAY`, `GEMINI_CALLS_PER_DAY` | `1000` | Most tool calls in a day from all people together who use Grok, and the same for Muse and for Gemini. The server knows these three only by the name that they send: see [docs/operating.md](docs/operating.md#limits-for-the-users-of-assistants). |
 | `GROK_CALLS_PER_MINUTE`, `MUSE_CALLS_PER_MINUTE`, `GEMINI_CALLS_PER_MINUTE` | `30` | The same for a minute. |
-| `CHATGPT_PATH` | none | A second path with the same tools, such as `/chatgpt`, for a plugin in ChatGPT. The card names `CHATGPT_CARD_DOMAIN` there, which ChatGPT requires of a plugin. Other assistants must use `MCP_PATH`: Claude shows an error in place of a card that names a domain. |
+| `CHATGPT_PATH` | none | A second path with the same tools, such as `/chatgpt`, for a plugin in ChatGPT. The card names `CHATGPT_CARD_DOMAIN` there, and the assistant is told not to ask for a person's precise GPS location: ChatGPT requires both of a plugin. Other assistants must use `MCP_PATH`: Claude shows an error in place of a card that names a domain. |
 | `CHATGPT_CARD_DOMAIN` | none | The website of the plugin, such as `https://example.com`. `CHATGPT_PATH` needs it. |
 | `ALLOWED_ORIGINS` | `https://claude.ai,https://chatgpt.com` | Websites whose pages may call the server from a browser. Clients outside a browser don't need this. |
 | `BLOCKED_NETWORKS` | none | Networks that get no answer, such as `203.0.113.0/24,2001:db8::/32`. |

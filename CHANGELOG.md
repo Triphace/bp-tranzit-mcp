@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- On the path for ChatGPT (`CHATGPT_PATH`), the instructions and the tools that take a position ask the assistant not to request the precise GPS location of a person, as OpenAI requires of plugins. The tools work as before, and the other path stays the same.
+
 ## [1.0.1] - 2026-12-31
 
 ### Added
