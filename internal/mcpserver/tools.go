@@ -15,7 +15,7 @@ const website = "https://bptranzit.hu"
 // The instructions start with what holds for every question. On the path for
 // ChatGPT, locationNote comes between the two parts.
 const instructionsStart = `BP Tranzit has live public transport data for Budapest and its surroundings: stops, departures, trips and disruptions.
-The data comes from BKK. BP Tranzit itself is unofficial: BKK doesn't make, run or endorse it.
+The data comes from BKK. BP Tranzit is an independent service: BKK doesn't make, run or endorse it.
 Stop names are Hungarian. All times are Budapest time.
 "live": true marks times from live data. The others come from the timetable.
 `

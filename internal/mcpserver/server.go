@@ -77,7 +77,7 @@ func implementation(version string) *mcp.Implementation {
 	return &mcp.Implementation{
 		Name:        "bp-tranzit",
 		Title:       "BP Tranzit",
-		Description: "Live public transport data for Budapest and its surroundings: stops, departures, trips and disruptions. Unofficial: BKK doesn't make, run or endorse it.",
+		Description: "Live public transport data for Budapest and its surroundings: stops, departures, trips and disruptions. An independent service: BKK doesn't make, run or endorse it.",
 		Version:     version,
 		WebsiteURL:  website,
 	}

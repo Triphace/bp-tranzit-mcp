@@ -129,14 +129,17 @@ func TestToolsAreDescribed(t *testing.T) {
 	}
 }
 
-// The title doesn't tell that the server is unofficial, so the instructions must.
+// The title doesn't tell that the server isn't BKK's, so the instructions and the
+// description must.
 func TestServerTellsItsName(t *testing.T) {
 	r := setup(t, 100).connect(t).InitializeResult()
 	if r.ServerInfo.Name != "bp-tranzit" || r.ServerInfo.Title != "BP Tranzit" {
 		t.Errorf("the server is called %q, %q", r.ServerInfo.Name, r.ServerInfo.Title)
 	}
-	if !strings.Contains(r.Instructions, "BP Tranzit itself is unofficial") {
-		t.Error("the instructions don't tell that the server is unofficial")
+	for _, text := range []string{r.Instructions, r.ServerInfo.Description} {
+		if !strings.Contains(text, "independent service: BKK doesn't make, run or endorse it") {
+			t.Errorf("this doesn't tell that the server isn't BKK's: %s", text)
+		}
 	}
 	if !strings.Contains(r.Instructions, r.ServerInfo.WebsiteURL) || r.ServerInfo.WebsiteURL == "" || r.ServerInfo.Description == "" {
 		t.Errorf("the server is described as %q, at %q", r.ServerInfo.Description, r.ServerInfo.WebsiteURL)
