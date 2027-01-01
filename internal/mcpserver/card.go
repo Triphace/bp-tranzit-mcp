@@ -46,12 +46,12 @@ var tripCard string
 // addTripCard adds the card and its tool. ChatGPT wants a plugin's card to name a
 // domain of its own. Claude shows an error in place of a card that names a domain
 // other than the one Claude gives it, so for all others the domain is empty.
-func addTripCard(s *mcp.Server, svc *transit.Service, domain string, answerError func(error) error) {
+func addTripCard(s *mcp.Server, svc *transit.Service, domain, aboutPositions string, answerError func(error) error) {
 	// Some clients show the title above the card, whatever the language of the
 	// conversation is, so it is a name.
 	tool := readOnly(tripCardTool, "BP Tranzit",
 		"Plan a trip like plan_trip, and show the options to the person on a card that counts down to each departure and can be refreshed. "+
-			"Use it only when the person asks for a card or to see the options at a glance; otherwise use plan_trip.")
+			"Use it only when the person asks for a card or to see the options at a glance; otherwise use plan_trip."+aboutPositions)
 	tool.Meta = mcp.Meta{"ui": map[string]any{"resourceUri": tripCardURI}}
 	mcp.AddTool(s, tool, func(ctx context.Context, call *mcp.CallToolRequest, in planTripInput) (*mcp.CallToolResult, *transit.TripsResult, error) {
 		out, err := svc.PlanTrip(ctx, transit.TripQuery(in))

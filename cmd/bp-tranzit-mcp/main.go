@@ -28,7 +28,7 @@ import (
 )
 
 // version is the release, as in CHANGELOG.md.
-const version = "1.0.1"
+const version = "1.0.2"
 
 func main() {
 	stdio := flag.Bool("stdio", false, "serve standard input and output instead of HTTP")

@@ -293,14 +293,41 @@ func TestThePathForChatGPT(t *testing.T) {
 		}
 		return string(body)
 	}
-	// Everything is the same at both paths but the domain of the card.
+	// Everything is the same at both paths but the domain of the card and what is
+	// said about the location of the person.
 	for method, params := range map[string]string{
 		"initialize":     `{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"c","version":"1"}}`,
 		"tools/list":     `{}`,
 		"resources/list": `{}`,
 	} {
-		if a, b := send("/mcp", method, params), send("/chatgpt", method, params); a != b {
+		a, b := send("/mcp", method, params), send("/chatgpt", method, params)
+		if strings.Contains(a, "GPS") {
+			t.Errorf("%s at /mcp has the note for ChatGPT: %s", method, a)
+		}
+		want := map[string]int{"initialize": 1, "tools/list": 3}[method]
+		if n := strings.Count(b, locationNote); n != want {
+			t.Errorf("%s at /chatgpt has the note about the location %d times, want %d", method, n, want)
+		}
+		b = strings.NewReplacer(" "+locationNote, "", locationNote+`\n`, "").Replace(b)
+		if a != b {
 			t.Errorf("%s differs:\n%s\n%s", method, a, b)
+		}
+	}
+	// ChatGPT may read only the start of the instructions, and every tool that
+	// takes a position has the note too.
+	// https://developers.openai.com/plugins/build/mcp-server
+	if n := len(instructionsStart + locationNote); n > 512 {
+		t.Errorf("the note about the location ends at character %d of the instructions, want 512 at most", n)
+	}
+	var list struct{ Result mcp.ListToolsResult }
+	if err := json.Unmarshal([]byte(send("/chatgpt", "tools/list", `{}`)), &list); err != nil {
+		t.Fatal(err)
+	}
+	for _, tool := range list.Result.Tools {
+		schema, _ := json.Marshal(tool.InputSchema)
+		takes := strings.Contains(string(schema), `"lat"`) || strings.Contains(string(schema), "lat,lon")
+		if noted := strings.Contains(tool.Description, locationNote); noted != takes {
+			t.Errorf("%s takes a position: %v, has the note about it: %v", tool.Name, takes, noted)
 		}
 	}
 	for _, uri := range []string{tripCardURI, "ui://an-earlier-name/trip-card-3.html"} {

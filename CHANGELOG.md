@@ -4,6 +4,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.2] - 2027-01-01
+
+### Changed
+
+- The server describes itself more precisely.
+- On the path for ChatGPT (`CHATGPT_PATH`), the assistant is told not to ask for a person's precise GPS location, as OpenAI requires of plugins. The tools work as before.
+
 ## [1.0.1] - 2026-12-31
 
 ### Added
